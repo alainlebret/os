@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use these examples, please cite them as below. / Si vous utilisez ces exemples, merci de les citer ainsi."
+type: software
+title: "POSIX system programming: examples in C and Rust for an operating systems course"
+abstract: >-
+  Short, complete programs in C and Rust that each show one mechanism of a
+  POSIX system: processes, shell scripts, files, memory, synchronization,
+  interprocess communication (signals, pipes, message queues, shared
+  memory), sockets, I/O multiplexing and threads. They come with an
+  operating systems course taught from 2011 to 2014 at Paris-Est Créteil
+  University and since 2016 at ENSICAEN.
+authors:
+  - family-names: Lebret
+    given-names: Alain
+version: "2026-2027"
+date-released: 2026-12-01
+license: Apache-2.0
+repository-code: "https://github.com/alainlebret/os"
+url: "https://alainlebret.github.io/os/"
+keywords:
+  - operating systems
+  - system programming
+  - POSIX
+  - Unix
+  - C
+  - Rust
+  - teaching
