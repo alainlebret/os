@@ -23,4 +23,4 @@ edition = "2021"
 license = "Apache-2.0"
 
 [workspace.dependencies]
-nix = { version = "0.30", features = ["process", "signal", "fs"] }
+nix = { version = "0.32", features = ["process", "signal", "fs"] }
