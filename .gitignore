@@ -230,3 +230,9 @@ hs_err_pid*
 
 # Cargo.lock of the Rust examples: versioned, so that everyone builds the same versions
 !exemplier-rust/Cargo.lock
+
+# Site (mkdocs build) and its generated pages (docs/gen_pages.py)
+/site/
+/docs/c/
+/docs/rust.*.md
+/docs/assets/programmation-systeme.svg

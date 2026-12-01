@@ -1,0 +1,102 @@
+# Exemples de communication interprocessus
+
+## Tubes
+
+Cette sous-section contient des exemples d'utilisation des tubes pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
+
+| Fichier               | Description                                                                        | Lien                                                                                                         |
+|-----------------------|------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| `anonymous_pipe_01.c` | Le parent et l'enfant communiquent par un tube anonyme                             | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/anonymous_pipe_01.c) |
+| `anonymous_pipe_02.c` | Le parent et l'enfant communiquent par un tube anonyme                             | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/anonymous_pipe_02.c) |
+| `color_changer.c`     | Processus Gtk qui crée le tube nommé `colorpipe` et change sa couleur de fond selon ce qu'il reçoit en entrée (à lancer en premier) | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/color_changer.c)     |
+| `color_sender.c`      | Processus qui envoie une couleur de fond à `color_changer` par un tube nommé       | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/color_sender.c)      |
+| `mkfifo_client.c`     | Client qui envoie une requête à un serveur par un tube nommé                       | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/mkfifo_client.c)     |
+| `mkfifo_server.c`     | Serveur qui renvoie le résultat d'une requête de calcul envoyée par un client par deux FIFO ; ignore `SIGPIPE` afin de pouvoir supprimer les FIFO si le client s'en va | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/mkfifo_server.c)     |
+| `mkfifo_producer.c`   | Producteur qui crée le tube nommé `testfifo` (accepte `EEXIST`) et y envoie un message | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/mkfifo_producer.c)   |
+| `mkfifo_consumer.c`   | Consommateur qui lit un message dans un tube nommé jusqu'à EOF, puis le supprime avec `unlink()` | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/mkfifo_consumer.c)   |
+| `pipe_ls_grep.c`      | Reproduit le pipeline du shell `ls \| grep txt` avec `pipe()`, deux `fork()`, `dup2()` et `execlp()` (cours, chapitre "Tubes") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/pipe_ls_grep.c)      |
+| `pipe_deadlock.c`     | Interblocage avec deux tubes : le parent et l'enfant lisent tous deux en premier ; une alarme de `DELAY` secondes met fin à la démonstration (cours, chapitre "Tubes") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/pipes/src/pipe_deadlock.c)     |
+
+## Files de messages POSIX
+
+Cette sous-section contient des exemples d'utilisation des files de messages POSIX pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
+
+| Fichier                | Description                                                      | Lien                                                                                                                   |
+|------------------------|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `message_sender.c`     | Envoie des messages à `message_viewer` par une file de messages  | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/posix_messages/src/message_sender.c)     |
+| `message_viewer.c`     | Reçoit des messages de `message_sender` par une file de messages | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/posix_messages/src/message_viewer.c)     |
+| `posix_msg_receiver.c` | Processus récepteur utilisant les mqueue POSIX                   | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/posix_messages/src/posix_msg_receiver.c) |
+| `posix_msg_sender.c`   | Processus émetteur utilisant les mqueue POSIX : crée la file, envoie des horodatages jusqu'à Ctrl-C, puis la supprime avec `mq_unlink()` | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/posix_messages/src/posix_msg_sender.c)   |
+| `mq_news_receiver.c`   | Crée la file `/news`, reçoit un message avec sa priorité, puis appelle `mq_unlink()` (Linux ; macOS via `macosx_mqueue`) (cours, chapitre "Files de messages") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/posix_messages/src/mq_news_receiver.c)   |
+| `mq_news_sender.c`     | Envoie un message avec une priorité donnée à `/news` (`./mq_news_sender 10 BBB`) (Linux ; macOS via `macosx_mqueue`) (cours, chapitre "Files de messages") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/posix_messages/src/mq_news_sender.c)     |
+
+
+## Mémoire partagée
+
+Cette sous-section contient des exemples d'utilisation de la mémoire partagée pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
+
+| Fichier                | Description                                                                   | Lien                                                                                                                  |
+|------------------------|-------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `color_displayer.c`    | Fenêtre Gtk qui change sa couleur de fond lorsqu'une mémoire partagée est modifiée | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/color_displayer.c)    |
+| `color_modifier.c`     | Processus qui écrit des couleurs aléatoires dans une mémoire partagée lue par `color_displayer` (sans synchronisation ; taille de la matrice entre 1 et 800 ; GTK 3 requis pour l'afficheur)     | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/color_modifier.c)     |
+| `mmap_buffer_01.c`     | Le parent et l'enfant partagent un entier dans une projection anonyme, sans synchronisation (`sleep()` uniquement)          | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/mmap_buffer_01.c)     |
+| `mmap_buffer_02.c`     | Producteur-consommateur avec un tampon circulaire en mémoire partagée et attente active (sans sémaphore)      | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/mmap_buffer_02.c)     |
+| `mmap_buffer_03.c`     | Identique à `mmap_buffer_02.c` mais synchronisé par deux sémaphores System V (fonctions `P()` et `V()`)                  | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/mmap_buffer_03.c)     |
+| `mmap_buffer_04.c`     | Plusieurs producteurs et consommateurs sur le même tampon : deux sémaphores de comptage et un sémaphore d'exclusion mutuelle (System V, `P()`/`V()`)                                                 | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/mmap_buffer_04.c)     |
+| `posix_shm_client.c`   | Un client partageant de la mémoire avec un serveur (version client)           | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_client.c)   |
+| `posix_shm_server.c`   | Un client partageant de la mémoire avec un serveur (version serveur)          | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_server.c)   |
+| `posix_shm_simple_1.c` | Exemple avec des processus parent et enfant partageant de la mémoire          | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_simple_1.c) |
+| `posix_shm_simple_2.c` | Autre exemple avec des processus parent et enfant partageant de la mémoire    | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_simple_2.c) |
+| `posix_shm_simple_3.c` | Processus parent et enfant partageant une structure d'une page (`/pipeautique_simple3` ; `PAGESIZE` fixé à 4096 : échoue sous macOS Apple Silicon, dont les pages font 16 KiB)                 | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_simple_3.c) |
+| `unix_shm.c`           | Processus enfants partageant une mémoire IPC/System V et un sémaphore POSIX   | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/unix_shm.c)           |
+| `unix_shm_consumer.c`  | Consommateur utilisant une mémoire partagée IPC/System V                      | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/unix_shm_consumer.c)  |
+| `unix_shm_producer.c`  | Producteur utilisant une mémoire partagée IPC/System V                        | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/unix_shm_producer.c)  |
+| `posix_shm_spacebattle.c` | Exemple 1 : crée, dimensionne, projette et libère un segment de mémoire partagée POSIX (cours, chapitre "Mémoire partagée") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_spacebattle.c) |
+| `posix_shm_creator.c` | Créateur du segment `/exemple` : écrit une valeur et un message, attend l'appui sur Entrée, puis le supprime (cours, chapitre "Mémoire partagée") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_creator.c) |
+| `posix_shm_consumer.c` | Consommateur lisant en lecture seule le segment existant `/exemple` (vérifie d'abord sa taille) (cours, chapitre "Mémoire partagée") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_consumer.c) |
+| `posix_shm_fork_wait.c` | Exemple 2 : l'enfant écrit 25 entiers dans le segment, le parent l'attend, puis les lit (cours, chapitre "Mémoire partagée") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_fork_wait.c) |
+| `posix_shm_two_pages.c` | Exemple 3 : segment de deux pages projeté deux fois (décalage obtenu par `sysconf(_SC_PAGESIZE)`), échange entre parent et enfant (cours, chapitre "Mémoire partagée") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_two_pages.c) |
+| `posix_shm_ping_pong.c` | Ping-pong parent/enfant synchronisé par deux sémaphores anonymes placés dans le segment (**Linux uniquement** : `sem_init()` n'est pas implémentée sous macOS) (cours, chapitre "Mémoire partagée") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/shared_memory/src/posix_shm_ping_pong.c) |
+
+
+# Gestion des signaux
+
+Cette sous-section contient des exemples de gestion des signaux pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
+
+| Fichier        | Description                                                    | Lien                                                                                                   |
+|----------------|----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `signal_01.c`  | Définit le nouveau gestionnaire du signal SIGINT               | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_01.c)  |
+| `signal_02.c`  | Gère SIGALRM                                                   | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_02.c)  |
+| `signal_03.c`  | Gère SIGALRM pour créer une horloge                            | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_03.c)  |
+| `signal_04.c`  | Gère `SIGCHLD` (gestionnaire installé avant `fork()`) : le parent travaille jusqu'à la fin de son enfant, sans laisser de zombie                                                | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_04.c)  |
+| `signal_05.c`  | Gère de nombreux signaux                                       | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_05.c)  |
+| `signal_06.c`  | Gère des masques pour bloquer des signaux                      | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_06.c)  |
+| `signal_07.c`  | Gère SIGUSR1                                                   | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_07.c)  |
+| `signal_08a.c` | Gère SIGUSR1 sans masquer les autres signaux                   | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_08a.c) |
+| `signal_08b.c` | Gère SIGUSR1 en masquant les autres signaux                    | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_08b.c) |
+| `signal_08c.c` | Variante de `signal_08a/b` : gère SIGUSR1 et SIGUSR2 avec des gestionnaires distincts | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_08c.c) |
+| `signal_09.c`  | Installe un gestionnaire de signal à 3 arguments, dont `siginfo_t` | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_09.c)  |
+| `signal_kill_child.c` | Le parent envoie SIGUSR1 à son enfant avec `kill()` ; l'action par défaut tue l'enfant (cours, chapitre "Signaux") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_kill_child.c)  |
+| `signal_sigsuspend.c` | Attend SIGUSR1 sans situation de compétition : `sigprocmask()` + `sigsuspend()` et un indicateur `volatile sig_atomic_t` (cours, chapitre "Signaux") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_sigsuspend.c)  |
+| `daemon_double_fork.c` | Crée un démon par la technique du double fork et `setsid()` ; s'arrête sur SIGTERM (cours, chapitre "Signaux", partie "Démons") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/daemon_double_fork.c)  |
+
+# Gestion des minuteries
+
+Cette sous-section contient des exemples de gestion des minuteries pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
+
+| Fichier        | Description                                                    | Lien                                                                                                   |
+|----------------|----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `linux_clock.c`  | Gère une minuterie POSIX pour créer une horloge (Linux uniquement : `timer_create()`, `SIGRTMIN` ; voir [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_03.c))                 | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/timers/src/linux_clock.c)  |
+| `macosx_clock.c`  | Gère une minuterie pour créer une horloge (voir [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/signal/src/signal_03.c))                                                | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/timers/src/macosx_clock.c)  |
+| `posix_timer_tic.c`  | Minuterie POSIX sur `CLOCK_MONOTONIC` notifiant SIGRTMIN : affiche `tic` après 1.02 s, puis toutes les 500 ms (Linux) (cours, chapitre "Signaux", partie "Minuteries POSIX") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/timers/src/posix_timer_tic.c)  |
+
+# Messages IPC/System V
+
+Cette sous-section contient des exemples d'utilisation des files de messages IPC/System V pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
+
+| Fichier           | Description                                          | Lien                                                                                                             |
+|-------------------|------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| `message.c`       | Crée et affiche des messages (utilisé par tous les programmes) | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/unix_messages/src/message.c)       |
+| `test_message.c`  | Teste les fonctions de création et d'affichage des messages | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/unix_messages/src/test_message.c)  |
+| `unix_msg_recv.c` | Reçoit un message par une file System V ; `-r` supprime ensuite la file (`msgctl(IPC_RMID)`)     | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/unix_messages/src/unix_msg_recv.c) |
+| `unix_msg_send.c` | Envoie un message (au plus 1023 caractères) par une file System V (créée si nécessaire)        | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/6_interprocess/unix_messages/src/unix_msg_send.c) |

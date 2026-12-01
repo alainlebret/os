@@ -1,36 +1,27 @@
-## Exemplier (version Rust)
+## Exemplier (Rust version)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-Ce sous-dossier contient la version en Rust des exemples utilisés dans le cours de systèmes d'exploitation.
+This subfolder contains the Rust version of the examples used in the operating systems course.
 
-Les exemples forment un *workspace* Cargo (crate `nix` 0.30) : `cargo build` à la racine de
-`exemplier-rust/` les construit tous ; `cargo run -p process_05` lance l'un d'eux (ou `cargo run`
-dans son dossier). Chacun correspond au fichier C de même nom de `../exemplier/`.
+The examples are organized as a Cargo workspace (`nix` crate 0.30): `cargo build` at the root of
+`exemplier-rust/` builds them all; `cargo run -p process_05` runs one of them (or `cargo run`
+in its folder). Each example corresponds to the C file with the same name in `../exemplier/`.
 
-| Programme | Équivalent C | Description |
+| Program | C equivalent | Description |
 |---|---|---|
-| `1_process/process_01` | `process_01.c` | `fork()` : parent et enfant exécutent chacun leur partie, le parent attend avec `waitpid()` |
-| `1_process/process_02` | `process_02.c` | Après `fork()`, chacun modifie sa propre copie d'une variable |
-| `1_process/process_03` | `process_03.c` | Parent et enfant bloqués par `sleep()` |
-| `1_process/process_04a` | `process_04a.c` | Le parent n'attend jamais : l'enfant devient zombie (état `Z` dans `ps`) ; le parent dort avec `pause()` |
-| `1_process/process_04b` | `process_04b.c` | Le parent meurt avant l'enfant : l'enfant devient orphelin (`getppid()` change) |
-| `1_process/process_05` | `process_05.c` | Le parent attend l'enfant et décode son état : code de sortie ou signal (`WaitStatus::Exited` / `Signaled`) |
-| `1_process/process_06a` | `process_06a.c` | L'enfant est remplacé par `ls -al` (`CommandExt::exec()`) |
-| `1_process/process_06b` | `process_06b.c` | L'enfant est remplacé par `gnuplot`, qui trace `command.gp` (lancer dans ce dossier) |
-| `1_process/process_07` | `process_07.c` | Groupes de processus : `setpgid(0, 0)` dans l'enfant et le parent, puis `kill(-pgid, SIGTERM)` |
-| `3_files/file_copy` | `file_copy.c` | Copie le clavier dans `file.out` avec `read()`/`write()`, écritures partielles traitées |
-| `3_files/fs_block` | `fs_block.c` | `statvfs()` : taille de bloc et nombre de blocs, comptés en `f_frsize` |
+| `1_process/process_01` | `process_01.c` | `fork()`: parent and child each run their own part, the parent waits with `waitpid()` |
+| `1_process/process_02` | `process_02.c` | After `fork()`, each one modifies its own copy of a variable |
+| `1_process/process_03` | `process_03.c` | Parent and child blocked by `sleep()` |
+| `1_process/process_04a` | `process_04a.c` | The parent never waits: the child becomes a zombie (state `Z` in `ps`); the parent sleeps with `pause()` |
+| `1_process/process_04b` | `process_04b.c` | The parent dies before the child: the child becomes an orphan (`getppid()` changes) |
+| `1_process/process_05` | `process_05.c` | The parent waits for the child and decodes its status: exit code or signal (`WaitStatus::Exited` / `Signaled`) |
+| `1_process/process_06a` | `process_06a.c` | The child is replaced by `ls -al` (`CommandExt::exec()`) |
+| `1_process/process_06b` | `process_06b.c` | The child is replaced by `gnuplot`, which plots `command.gp` (run it in this folder) |
+| `1_process/process_07` | `process_07.c` | Process groups: `setpgid(0, 0)` in the child and the parent, then `kill(-pgid, SIGTERM)` |
+| `3_files/file_copy` | `file_copy.c` | Copies keyboard input to `file.out` with `read()`/`write()`, partial writes handled |
+| `3_files/fs_block` | `fs_block.c` | `statvfs()`: block size and number of blocks, counted in `f_frsize` |
 
-L'utilisation de `fork()` est considérée comme dangereuse en Rust. Chaque programme inclut un commentaire (`// SAFETY:`) expliquant pourquoi l'appel est sûr dans ce contexte.
-
-Ces exemples de code sont fournis sous la licence [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-----
-
-This repository contains system programming examples written in Rust for use in the course.
-
-The examples are organized as a Cargo workspace (`nix` 0.30). Run `cargo build` to build all examples. Use `cargo run -p <name>` (for example, `cargo run -p process_05`) to run a specific example. Each example corresponds to a C file with the same name in `../exemplier/`.
+Using `fork()` is considered unsafe in Rust. Each program includes a comment (`// SAFETY:`) explaining why the call is safe in this context.
 
 These code examples are provided under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) License.
-

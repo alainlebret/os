@@ -1,0 +1,108 @@
+# Site of the examples, published on GitHub Pages by .github/workflows/docs.yml.
+# English at /, French at /fr/. Local preview:
+#   pip install -r docs/requirements.txt && mkdocs serve
+site_name: POSIX system programming
+site_description: POSIX system programming examples in C and Rust for an operating systems course
+site_url: https://alainlebret.github.io/os/
+site_author: Alain Lebret
+repo_url: https://github.com/alainlebret/os
+repo_name: alainlebret/os
+edit_uri: edit/master/docs/
+copyright: Copyright &copy; 1995-2026 Alain Lebret &middot; Apache License 2.0
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - content.action.view
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - toc.follow
+
+plugins:
+  - search
+  # One version per language: English at /, French at /fr/ (page.fr.md),
+  # with a language switcher and hreflang links for search engines.
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: fr
+          name: Français
+          build: true
+          site_name: Programmation système POSIX
+          site_description: Exemples de programmation système POSIX en C et en Rust pour un cours de systèmes d'exploitation
+          nav_translations:
+            Home: Accueil
+            Getting started: Pour commencer
+            C examples: Exemples en C
+            Processes: Processus
+            Shell scripts: Scripts shell
+            Files and directories: Fichiers et répertoires
+            Memory: Mémoire
+            Synchronization: Synchronisation
+            Interprocess communication: Communication entre processus
+            Sockets: Sockets
+            I/O multiplexing: Multiplexage des entrées-sorties
+            Threads: Threads
+            Various: Divers
+            Rust examples: Exemples en Rust
+
+# Writes the chapter pages (docs/c/, docs/rust.*.md) before each build.
+hooks:
+  - docs/gen_pages.py
+
+exclude_docs: |
+  gen_pages.py
+  requirements.txt
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - C examples:
+      - Processes: c/1_process.md
+      - Shell scripts: c/2_shell.md
+      - Files and directories: c/3_files.md
+      - Memory: c/4_memory.md
+      - Synchronization: c/5_synchronization.md
+      - Interprocess communication: c/6_interprocess.md
+      - Sockets: c/7_sockets.md
+      - I/O multiplexing: c/8_multiplexing.md
+      - Threads: c/9_threads.md
+      - Various: c/10_various.md
+  - Rust examples: rust.md

@@ -92,7 +92,7 @@ This sub-section contains examples related to timer handling for interprocess co
 
 # IPC/System V Messages
 
-This sub-section contains examples related to the use of IPC/System message queues for interprocess communication in C. Below is a list of the source files with links to their content.
+This sub-section contains examples related to the use of IPC/System V message queues for interprocess communication in C. Below is a list of the source files with links to their content.
 
 | File Name.        | Description                                          | Link                                                                                                             |
 |-------------------|------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
