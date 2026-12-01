@@ -1,0 +1,20 @@
+# Dependabot: once a month, one pull request per ecosystem that updates the
+# GitHub actions of the workflows, and one for the crates of the Rust
+# examples (nix...). The CI of the pull request says whether they still build.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /exemplier-rust
+    schedule:
+      interval: monthly
+    groups:
+      crates:
+        patterns: ["*"]

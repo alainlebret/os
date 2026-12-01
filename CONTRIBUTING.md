@@ -18,8 +18,12 @@ obtenu, copié tel quel.
    `shellcheck`.
 4. Un nouvel exemple est ajouté au tableau du chapitre, dans `README.md`
    (anglais) et `README.fr.md` (français) : il apparaît alors aussi sur le
-   [site](https://alainlebret.github.io/os/fr/).
-5. Ouvrez une pull request : la CI compile tout sous Linux et macOS.
+   [site](https://alainlebret.github.io/os/fr/). S'il se termine seul, sans
+   clavier, il est aussi ajouté à `exemplier/tests/examples.txt`.
+5. Ouvrez une pull request : la CI compile tout sous Linux et macOS, puis
+   lance les exemples de `exemplier/tests/examples.txt`, aussi avec
+   AddressSanitizer et UBSan (`exemplier/tests/run_examples.sh` les lance en
+   local, après `make`).
 
 -----
 
@@ -40,5 +44,9 @@ system, the commands you ran and the message you got, copied as is.
    `shellcheck`.
 4. A new example is added to the table of its chapter, in `README.md`
    (English) and `README.fr.md` (French): it then also shows on the
-   [website](https://alainlebret.github.io/os/).
-5. Open a pull request: the CI builds everything on Linux and macOS.
+   [website](https://alainlebret.github.io/os/). If it ends by itself,
+   without the keyboard, it is also added to `exemplier/tests/examples.txt`.
+5. Open a pull request: the CI builds everything on Linux and macOS, then
+   runs the examples of `exemplier/tests/examples.txt`, also with
+   AddressSanitizer and UBSan (`exemplier/tests/run_examples.sh` runs them
+   locally, after `make`).

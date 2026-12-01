@@ -1,0 +1,92 @@
+# Examples that the CI runs after `make`: each one must end by itself with
+# exit status 0, within the time limit, with no keyboard input (stdin is
+# /dev/null). Format: <chapter directory> <program> [arguments...]
+# A line that starts with "linux:" runs on Linux only. @TMP@ is replaced by a
+# new empty directory, removed at the end.
+#
+# Not listed, on purpose: programs that read the keyboard, wait for a signal
+# or for another program (servers, mkfifo and message queue readers, shared
+# memory clients), loop forever (clocks, timers), open windows (GTK) or
+# applications (Firefox, VLC, gnuplot), become daemons, create huge files, or
+# show a failure on purpose (pipe_deadlock, signal_06, signal_08b...).
+
+1_process exec_variantes
+1_process fork_memoire
+1_process lancer true
+1_process process_01
+1_process process_02
+1_process process_04b
+1_process process_06a
+1_process process_07
+1_process test_thread
+1_process zombie
+
+3_files dup_01
+3_files dup_02
+3_files dup_03
+3_files file_copy
+3_files file_create @TMP@/file_create.out
+3_files file_hexdump Makefile
+3_files fork_shared_offset
+3_files fs_block .
+
+4_memory memory_01
+4_memory memory_06
+4_memory memory_07
+4_memory mmap1 Makefile
+4_memory mmap2 Makefile @TMP@/mmap2.out
+4_memory mmap_anonymous
+4_memory page_size
+
+5_synchronization/semaphores posix_semaphore
+linux: 5_synchronization/semaphores cnt_thread_semaphore
+linux: 5_synchronization/semaphores prod_cons_3_semaphores
+5_synchronization/various cnt_fork
+5_synchronization/various cnt_thread
+5_synchronization/various cnt_thread_atomic
+5_synchronization/various cnt_thread_mutex
+5_synchronization/various prod_cons_conditions
+5_synchronization/various without_synchro
+
+6_interprocess/pipes anonymous_pipe_01
+6_interprocess/pipes anonymous_pipe_02
+6_interprocess/posix_messages message_sender
+6_interprocess/shared_memory mmap_buffer_03
+6_interprocess/shared_memory mmap_buffer_04
+6_interprocess/shared_memory posix_shm_creator
+6_interprocess/shared_memory posix_shm_fork_wait
+linux: 6_interprocess/shared_memory posix_shm_ping_pong
+6_interprocess/shared_memory posix_shm_simple_1
+6_interprocess/shared_memory posix_shm_simple_2
+6_interprocess/shared_memory posix_shm_spacebattle
+6_interprocess/shared_memory posix_shm_two_pages
+6_interprocess/shared_memory unix_shm_producer
+6_interprocess/signal signal_kill_child
+6_interprocess/unix_messages test_message
+
+7_sockets resolve_name localhost
+7_sockets testbind1
+7_sockets testbind2 localhost
+
+8_multiplexing poll_01
+8_multiplexing poll_02
+8_multiplexing select_01
+8_multiplexing select_02
+
+9_threads knowing_nbcores
+9_threads matrix_product_threads
+9_threads pb_reentrant
+9_threads test_pthread
+9_threads thread_01
+9_threads thread_02
+9_threads thread_02_withmutex
+9_threads thread_arg_pitfall
+9_threads thread_detached
+9_threads thread_hello
+9_threads thread_shared_variables
+9_threads thread_square
+9_threads thread_with_shm_and_mutex
+9_threads timer_and_citizens
+9_threads without_pb_reentrant
+
+10_various microseconds_sleep

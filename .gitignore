@@ -236,3 +236,7 @@ hs_err_pid*
 /docs/c/
 /docs/rust.*.md
 /docs/assets/programmation-systeme.svg
+
+# Files written by the examples of 3_files (dup_02, fork_shared_offset)
+exemplier/3_files/f.txt
+exemplier/3_files/sortie.txt

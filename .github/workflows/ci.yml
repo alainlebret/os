@@ -30,11 +30,35 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev
-      - name: Install GTK 3 (macOS)
+      - name: Install GTK 3 and GNU timeout (macOS)
         if: runner.os == 'macOS'
-        run: brew install gtk+3
+        run: brew install gtk+3 coreutils
       - name: Build every example
         run: make -C exemplier
+      # The examples of exemplier/tests/examples.txt must end by themselves
+      # with status 0 (the others wait for the keyboard, a signal or another
+      # program).
+      - name: Run the examples
+        run: exemplier/tests/run_examples.sh
+
+  sanitizers:
+    name: C examples with AddressSanitizer and UBSan (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install GTK 3
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev
+      # CC on the command line keeps each Makefile's CFLAGS and LDFLAGS.
+      - name: Build every example with the sanitizers
+        run: make -C exemplier CC="gcc -fsanitize=address,undefined -fno-omit-frame-pointer -g"
+      # Leaks are not reported: many examples end without freeing, on purpose.
+      - name: Run the examples
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: exemplier/tests/run_examples.sh 60
 
   rust:
     name: Rust examples (${{ matrix.os }})
