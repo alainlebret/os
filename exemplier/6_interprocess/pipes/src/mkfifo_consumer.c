@@ -1,0 +1,81 @@
+/*
+ * Unix System Programming Examples / Exemplier de programmation système Unix
+ *
+ * Copyright (C) 1995-2026 Alain Lebret
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include <stdio.h>     /* printf() */
+#include <stdlib.h>    /* exit() */
+#include <unistd.h>    /* pour fork() */
+#include <sys/types.h> /* pid_t */
+#include <sys/stat.h>  /* mkfifo() */
+#include <ctype.h>
+#include <fcntl.h>
+#include <string.h>
+
+/**
+ * @file mkfifo_consumer.c
+ *
+ * A consumer program that uses a named pipe (mkfifo) to receive messages 
+ * from a producer.
+ */
+
+#define BUFFER_SIZE 100
+
+/**
+ * Handles a fatal error. It displays a message, then exits.
+ */
+void handle_fatal_error(const char *msg) {
+    perror(msg);
+    exit(EXIT_FAILURE);
+}
+
+/**
+ * Open the pipe with the specified name in a read only mode.
+ * @param name Name of the pipe.
+ * @return The pipe descriptor.
+ */
+int open_pipe(const char *name) {
+    int pd;
+
+    pd = open(name, O_RDONLY);
+    if (pd == -1) {
+        handle_fatal_error("Error [open()]");
+    }
+    return pd;
+}
+
+int main(void) {
+    char buffer[BUFFER_SIZE] = {0};
+    int pd;
+    ssize_t message_length;
+
+    pd = open_pipe("testfifo");
+
+    printf("\nRead message from the pipe...\n");
+    /* A read may return only part of the message: read until 0 (EOF) */
+    while ((message_length = read(pd, buffer, BUFFER_SIZE - 1)) > 0) {
+        buffer[message_length] = '\0'; /* space kept for null terminator */
+        printf("%s", buffer);
+    }
+    printf("\n");
+    if (message_length == -1) {
+        handle_fatal_error("Error [read()]");
+    }
+
+    close(pd);
+    unlink("testfifo"); /* removes the name of the pipe (like rm) */
+
+    return EXIT_SUCCESS;
+}
