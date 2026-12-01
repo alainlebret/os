@@ -1,0 +1,16 @@
+name: Question
+description: Une question sur un exemple ou sur une notion du cours. / A question about an example or a notion of the course.
+labels: ["question"]
+body:
+  - type: input
+    id: example
+    attributes:
+      label: Exemple ou chapitre / Example or chapter
+      placeholder: exemplier/6_interprocess/pipes/src/pipe_deadlock.c
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: Ce que vous avez essayé et ce qui reste obscur. / What you tried and what remains unclear.
+    validations:
+      required: true

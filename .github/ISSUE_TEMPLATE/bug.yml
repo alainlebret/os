@@ -1,0 +1,52 @@
+name: Erreur dans un exemple / Bug in an example
+description: Un exemple ne compile pas, plante ou ne fait pas ce que dit sa description. / An example does not build, crashes, or does not do what its description says.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Indiquez l'exemple, votre système et ce que vous observez. / Thank you! Give the example, your system and what you see.
+  - type: input
+    id: example
+    attributes:
+      label: Exemple / Example
+      description: Chemin du fichier. / Path of the file.
+      placeholder: exemplier/1_process/src/process_05.c
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Système / System
+      options:
+        - Linux
+        - macOS
+        - Windows (WSL)
+        - Autre / Other
+    validations:
+      required: true
+  - type: input
+    id: compiler
+    attributes:
+      label: Compilateur / Compiler
+      description: Sortie de `gcc --version` (ou `rustc --version`). / Output of `gcc --version` (or `rustc --version`).
+  - type: textarea
+    id: steps
+    attributes:
+      label: Commandes lancées / Commands run
+      description: Depuis quel dossier, avec quels arguments. / From which directory, with which arguments.
+      render: sh
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Ce qui se passe / What happens
+      description: Message d'erreur ou sortie, copiés tels quels. / Error message or output, copied as is.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ce qui était attendu / What was expected
