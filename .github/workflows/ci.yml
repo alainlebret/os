@@ -24,7 +24,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install GTK 3 (Ubuntu)
         if: runner.os == 'Linux'
         run: |
@@ -45,7 +45,7 @@ jobs:
     name: C examples with AddressSanitizer and UBSan (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install GTK 3
         run: |
           sudo apt-get update
@@ -71,7 +71,7 @@ jobs:
       run:
         working-directory: exemplier-rust
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -89,7 +89,7 @@ jobs:
     name: Shell scripts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: ShellCheck
         run: |
           shellcheck --version
