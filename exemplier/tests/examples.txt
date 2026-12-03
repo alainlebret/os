@@ -50,6 +50,7 @@ linux: 5_synchronization/semaphores prod_cons_3_semaphores
 
 6_interprocess/pipes anonymous_pipe_01
 6_interprocess/pipes anonymous_pipe_02
+6_interprocess/pipes pipe_supervisor
 6_interprocess/posix_messages message_sender
 6_interprocess/shared_memory mmap_buffer_03
 6_interprocess/shared_memory mmap_buffer_04
