@@ -22,7 +22,7 @@ Pour utiliser ces exemples, assurez-vous de disposer des outils et des environne
 
 * Clonez le dépôt sur votre machine locale.
 * Pour générer l'ensemble des exécutables, lancez la commande `make` à la racine du dépôt. Vous pouvez aussi naviguer dans le sous-dossier de l'exemple que vous souhaitez exécuter et lancer `make`.
-* Les programmes graphiques (`moving_window`, `color_*`, `message_viewer`) demandent *GTK 3* (`pkg-config gtk+-3.0`) : sans *GTK*, `make` les ignore en le signalant et construit tous les autres. Ces programmes devraient disparaitre à l'avenir.
+* Les programmes graphiques (`moving_window`, `color_*`, `message_viewer`) nécessitent *GTK 3* (`pkg-config gtk+-3.0`) : sans *GTK*, `make` les ignore en le signalant et construit tous les autres. Ces programmes devraient disparaitre à l'avenir.
 * Quelques exemples sont propres à Linux (`timer_create()`, `sem_init()`, etc.) : ils le précisent dans leurs en-têtes et dans le README de leur dossier.
 
 ## Licence
