@@ -10,17 +10,17 @@ dans son dossier). Chacun correspond au fichier C de même nom de `../exemplier/
 
 | Programme | Équivalent C | Description |
 |---|---|---|
-| `1_process/process_01` | `process_01.c` | `fork()` : parent et enfant exécutent chacun leur partie, le parent attend avec `waitpid()` |
-| `1_process/process_02` | `process_02.c` | Après `fork()`, chacun modifie sa propre copie d'une variable |
-| `1_process/process_03` | `process_03.c` | Parent et enfant bloqués par `sleep()` |
-| `1_process/process_04a` | `process_04a.c` | Le parent n'attend jamais : l'enfant devient zombie (état `Z` dans `ps`) ; le parent dort avec `pause()` |
-| `1_process/process_04b` | `process_04b.c` | Le parent meurt avant l'enfant : l'enfant devient orphelin (`getppid()` change) |
-| `1_process/process_05` | `process_05.c` | Le parent attend l'enfant et décode son état : code de sortie ou signal (`WaitStatus::Exited` / `Signaled`) |
-| `1_process/process_06a` | `process_06a.c` | L'enfant est remplacé par `ls -al` (`CommandExt::exec()`) |
-| `1_process/process_06b` | `process_06b.c` | L'enfant est remplacé par `gnuplot`, qui trace `command.gp` (lancer dans ce dossier) |
-| `1_process/process_07` | `process_07.c` | Groupes de processus : `setpgid(0, 0)` dans l'enfant et le parent, puis `kill(-pgid, SIGTERM)` |
-| `3_files/file_copy` | `file_copy.c` | Copie le clavier dans `file.out` avec `read()`/`write()`, écritures partielles traitées |
-| `3_files/fs_block` | `fs_block.c` | `statvfs()` : taille de bloc et nombre de blocs, comptés en `f_frsize` |
+| `process/process_01` | `process_01.c` | `fork()` : parent et enfant exécutent chacun leur partie, le parent attend avec `waitpid()` |
+| `process/process_02` | `process_02.c` | Après `fork()`, chacun modifie sa propre copie d'une variable |
+| `process/process_03` | `process_03.c` | Parent et enfant bloqués par `sleep()` |
+| `process/process_04a` | `process_04a.c` | Le parent n'attend jamais : l'enfant devient zombie (état `Z` dans `ps`) ; le parent dort avec `pause()` |
+| `process/process_04b` | `process_04b.c` | Le parent meurt avant l'enfant : l'enfant devient orphelin (`getppid()` change) |
+| `process/process_05` | `process_05.c` | Le parent attend l'enfant et décode son état : code de sortie ou signal (`WaitStatus::Exited` / `Signaled`) |
+| `process/process_06a` | `process_06a.c` | L'enfant est remplacé par `ls -al` (`CommandExt::exec()`) |
+| `process/process_06b` | `process_06b.c` | L'enfant est remplacé par `gnuplot`, qui trace `command.gp` (lancer dans ce dossier) |
+| `process/process_07` | `process_07.c` | Groupes de processus : `setpgid(0, 0)` dans l'enfant et le parent, puis `kill(-pgid, SIGTERM)` |
+| `files/file_copy` | `file_copy.c` | Copie le clavier dans `file.out` avec `read()`/`write()`, écritures partielles traitées |
+| `files/fs_block` | `fs_block.c` | `statvfs()` : taille de bloc et nombre de blocs, comptés en `f_frsize` |
 
 L'utilisation de `fork()` est considérée comme dangereuse en Rust. Chaque programme inclut un commentaire (`// SAFETY:`) expliquant pourquoi l'appel est sûr dans ce contexte.
 

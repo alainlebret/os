@@ -11,7 +11,7 @@ body:
     attributes:
       label: Exemple / Example
       description: Chemin du fichier. / Path of the file.
-      placeholder: exemplier/1_process/src/process_05.c
+      placeholder: exemplier/process/src/process_05.c
     validations:
       required: true
   - type: dropdown

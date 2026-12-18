@@ -5,16 +5,16 @@
 Ce dépôt contient une collection d'exemples de programmation système Unix en C, utilisés dans mes cours à l'université Paris-Est Créteil, France (2011-2014), et à l'ENSICAEN, France (depuis 2016). Ces exemples couvrent divers aspects de la programmation système tels que la gestion des processus, la communication inter-processus, les sockets, et plus encore.
 
 ## Table des matières
-- [1_process](1_process/README.md)
-- [2_shell](2_shell/README.md)
-- [3_files](3_files/README.md)
-- [4_memory](4_memory/README.md)
-- [5_synchronization](5_synchronization/README.md)
-- [6_interprocess](6_interprocess/README.md)
-- [7_sockets](7_sockets/README.md)
-- [8_multiplexing](8_multiplexing/README.md)
-- [9_threads](9_threads/README.md)
-- [10_various](10_various/README.md)
+- [process](process/README.md)
+- [shell](shell/README.md)
+- [files](files/README.md)
+- [memory](memory/README.md)
+- [synchronization](synchronization/README.md)
+- [interprocess](interprocess/README.md)
+- [sockets](sockets/README.md)
+- [multiplexing](multiplexing/README.md)
+- [threads](threads/README.md)
+- [various](various/README.md)
 
 ## Utilisation
 
@@ -34,16 +34,16 @@ Ces exemples de code sont fournis sous licence [Apache 2.0](https://www.apache.o
 This repository contains a collection of system programming examples in C, used in courses at Paris-Est Créteil University, France (2011-2014), and ENSICAEN, France (since 2016). These examples cover various aspects of system programming such as process management, interprocess communication, sockets, and more.
 
 ## Table of Contents
-- [1_process](1_process/README.md)
-- [2_shell](2_shell/README.md)
-- [3_files](3_files/README.md)
-- [4_memory](4_memory/README.md)
-- [5_synchronization](5_synchronization/README.md)
-- [6_interprocess](6_interprocess/README.md)
-- [7_sockets](7_sockets/README.md)
-- [8_multiplexing](8_multiplexing/README.md)
-- [9_threads](9_threads/README.md)
-- [10_various](10_various/README.md)
+- [process](process/README.md)
+- [shell](shell/README.md)
+- [files](files/README.md)
+- [memory](memory/README.md)
+- [synchronization](synchronization/README.md)
+- [interprocess](interprocess/README.md)
+- [sockets](sockets/README.md)
+- [multiplexing](multiplexing/README.md)
+- [threads](threads/README.md)
+- [various](various/README.md)
 
 ## Usage
 

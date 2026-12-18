@@ -21,7 +21,7 @@
 git clone https://github.com/alainlebret/os.git
 cd os
 make -C exemplier            # tous les chapitres
-make -C exemplier/1_process  # un seul chapitre
+make -C exemplier/process  # un seul chapitre
 ```
 
 Chaque chapitre place ses programmes dans son propre dossier `bin/`. Lancez-les
@@ -29,7 +29,7 @@ depuis le dossier du chapitre, car certains ouvrent des fichiers désignés par
 un chemin relatif :
 
 ```sh
-cd exemplier/1_process
+cd exemplier/process
 ./bin/process_01
 ```
 

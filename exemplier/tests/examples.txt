@@ -10,84 +10,84 @@
 # applications (Firefox, VLC, gnuplot), become daemons, create huge files, or
 # show a failure on purpose (pipe_deadlock, signal_06, signal_08b...).
 
-1_process exec_variantes
-1_process fork_memoire
-1_process lancer true
-1_process process_01
-1_process process_02
-1_process process_04b
-1_process process_06a
-1_process process_07
-1_process test_thread
-1_process zombie
+process exec_variantes
+process fork_memoire
+process lancer true
+process process_01
+process process_02
+process process_04b
+process process_06a
+process process_07
+process test_thread
+process zombie
 
-3_files dup_01
-3_files dup_02
-3_files dup_03
-3_files file_copy
-3_files file_create @TMP@/file_create.out
-3_files file_hexdump Makefile
-3_files fork_shared_offset
-3_files fs_block .
+files dup_01
+files dup_02
+files dup_03
+files file_copy
+files file_create @TMP@/file_create.out
+files file_hexdump Makefile
+files fork_shared_offset
+files fs_block .
 
-4_memory memory_01
-4_memory memory_06
-4_memory memory_07
-4_memory mmap1 Makefile
-4_memory mmap2 Makefile @TMP@/mmap2.out
-4_memory mmap_anonymous
-4_memory page_size
+memory memory_01
+memory memory_06
+memory memory_07
+memory mmap1 Makefile
+memory mmap2 Makefile @TMP@/mmap2.out
+memory mmap_anonymous
+memory page_size
 
-5_synchronization/semaphores posix_semaphore
-linux: 5_synchronization/semaphores cnt_thread_semaphore
-linux: 5_synchronization/semaphores prod_cons_3_semaphores
-5_synchronization/various cnt_fork
-5_synchronization/various cnt_thread
-5_synchronization/various cnt_thread_atomic
-5_synchronization/various cnt_thread_mutex
-5_synchronization/various prod_cons_conditions
-5_synchronization/various without_synchro
+synchronization/semaphores posix_semaphore
+linux: synchronization/semaphores cnt_thread_semaphore
+linux: synchronization/semaphores prod_cons_3_semaphores
+synchronization/various cnt_fork
+synchronization/various cnt_thread
+synchronization/various cnt_thread_atomic
+synchronization/various cnt_thread_mutex
+synchronization/various prod_cons_conditions
+synchronization/various without_synchro
 
-6_interprocess/pipes anonymous_pipe_01
-6_interprocess/pipes anonymous_pipe_02
-6_interprocess/pipes pipe_supervisor
-6_interprocess/posix_messages message_sender
-6_interprocess/shared_memory mmap_buffer_03
-6_interprocess/shared_memory mmap_buffer_04
-6_interprocess/shared_memory posix_shm_creator
-6_interprocess/shared_memory posix_shm_fork_wait
-linux: 6_interprocess/shared_memory posix_shm_ping_pong
-6_interprocess/shared_memory posix_shm_simple_1
-6_interprocess/shared_memory posix_shm_simple_2
-6_interprocess/shared_memory posix_shm_spacebattle
-6_interprocess/shared_memory posix_shm_two_pages
-6_interprocess/shared_memory unix_shm_producer
-6_interprocess/signal signal_kill_child
-6_interprocess/unix_messages test_message
+interprocess/pipes anonymous_pipe_01
+interprocess/pipes anonymous_pipe_02
+interprocess/pipes pipe_supervisor
+interprocess/posix_messages message_sender
+interprocess/shared_memory mmap_buffer_03
+interprocess/shared_memory mmap_buffer_04
+interprocess/shared_memory posix_shm_creator
+interprocess/shared_memory posix_shm_fork_wait
+linux: interprocess/shared_memory posix_shm_ping_pong
+interprocess/shared_memory posix_shm_simple_1
+interprocess/shared_memory posix_shm_simple_2
+interprocess/shared_memory posix_shm_spacebattle
+interprocess/shared_memory posix_shm_two_pages
+interprocess/shared_memory unix_shm_producer
+interprocess/signal signal_kill_child
+interprocess/unix_messages test_message
 
-7_sockets resolve_name localhost
-7_sockets testbind1
-7_sockets testbind2 localhost
+sockets resolve_name localhost
+sockets testbind1
+sockets testbind2 localhost
 
-8_multiplexing poll_01
-8_multiplexing poll_02
-8_multiplexing select_01
-8_multiplexing select_02
+multiplexing poll_01
+multiplexing poll_02
+multiplexing select_01
+multiplexing select_02
 
-9_threads knowing_nbcores
-9_threads matrix_product_threads
-9_threads pb_reentrant
-9_threads test_pthread
-9_threads thread_01
-9_threads thread_02
-9_threads thread_02_withmutex
-9_threads thread_arg_pitfall
-9_threads thread_detached
-9_threads thread_hello
-9_threads thread_shared_variables
-9_threads thread_square
-9_threads thread_with_shm_and_mutex
-9_threads timer_and_citizens
-9_threads without_pb_reentrant
+threads knowing_nbcores
+threads matrix_product_threads
+threads pb_reentrant
+threads test_pthread
+threads thread_01
+threads thread_02
+threads thread_02_withmutex
+threads thread_arg_pitfall
+threads thread_detached
+threads thread_hello
+threads thread_shared_variables
+threads thread_square
+threads thread_with_shm_and_mutex
+threads timer_and_citizens
+threads without_pb_reentrant
 
-10_various microseconds_sleep
+various microseconds_sleep

@@ -1,7 +1,7 @@
-# Builds every example: one make per chapter directory (2_shell holds only
+# Builds every example: one make per chapter directory (shell holds only
 # scripts). $(MAKE) passes the options on (-j, -k, variables), and a chapter
 # that fails stops the build with its status, so that the CI sees it.
-SUBDIRS = 1_process 3_files 4_memory 5_synchronization 6_interprocess 7_sockets 8_multiplexing 9_threads 10_various
+SUBDIRS = process files memory synchronization interprocess sockets multiplexing threads various
 
 all:
 	for dir in $(SUBDIRS) ; do \

@@ -6,7 +6,7 @@ body:
     id: example
     attributes:
       label: Exemple ou chapitre / Example or chapter
-      placeholder: exemplier/6_interprocess/pipes/src/pipe_deadlock.c
+      placeholder: exemplier/interprocess/pipes/src/pipe_deadlock.c
   - type: textarea
     id: question
     attributes:

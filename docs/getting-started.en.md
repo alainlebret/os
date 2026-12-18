@@ -19,7 +19,7 @@
 git clone https://github.com/alainlebret/os.git
 cd os
 make -C exemplier            # every chapter
-make -C exemplier/1_process  # one chapter
+make -C exemplier/process  # one chapter
 ```
 
 Each chapter builds its programs in its own `bin/` directory. Run them from
@@ -27,7 +27,7 @@ the chapter directory, since some of them open files given by a relative
 path:
 
 ```sh
-cd exemplier/1_process
+cd exemplier/process
 ./bin/process_01
 ```
 

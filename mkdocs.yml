@@ -95,14 +95,14 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - C examples:
-      - Processes: c/1_process.md
-      - Shell scripts: c/2_shell.md
-      - Files and directories: c/3_files.md
-      - Memory: c/4_memory.md
-      - Synchronization: c/5_synchronization.md
-      - Interprocess communication: c/6_interprocess.md
-      - Sockets: c/7_sockets.md
-      - I/O multiplexing: c/8_multiplexing.md
-      - Threads: c/9_threads.md
-      - Various: c/10_various.md
+      - Processes: c/process.md
+      - Shell scripts: c/shell.md
+      - Files and directories: c/files.md
+      - Memory: c/memory.md
+      - Synchronization: c/synchronization.md
+      - Interprocess communication: c/interprocess.md
+      - Sockets: c/sockets.md
+      - I/O multiplexing: c/multiplexing.md
+      - Threads: c/threads.md
+      - Various: c/various.md
   - Rust examples: rust.md

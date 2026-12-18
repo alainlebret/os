@@ -4,17 +4,17 @@
 [workspace]
 resolver = "2"
 members = [
-    "1_process/process_01",
-    "1_process/process_02",
-    "1_process/process_03",
-    "1_process/process_04a",
-    "1_process/process_04b",
-    "1_process/process_05",
-    "1_process/process_06a",
-    "1_process/process_06b",
-    "1_process/process_07",
-    "3_files/file_copy",
-    "3_files/fs_block",
+    "process/process_01",
+    "process/process_02",
+    "process/process_03",
+    "process/process_04a",
+    "process/process_04b",
+    "process/process_05",
+    "process/process_06a",
+    "process/process_06b",
+    "process/process_07",
+    "files/file_copy",
+    "files/fs_block",
 ]
 
 [workspace.package]

@@ -21,8 +21,11 @@ LABELS = {
 }
 
 
-def chapter_number(path: Path) -> int:
-    return int(path.name.split("_", 1)[0])
+# Order of the chapters in the site, as in the course
+CHAPTERS = [
+    "process", "shell", "files", "memory", "synchronization",
+    "interprocess", "sockets", "multiplexing", "threads", "various",
+]
 
 
 def sources(root: Path, pattern: str = "*") -> list[Path]:
@@ -71,8 +74,8 @@ def on_pre_build(config) -> None:
     base = Path(config["config_file_path"]).parent
     docs = Path(config["docs_dir"])
     pages = [
-        (f"c/{chapter.name}", chapter, sources(chapter))
-        for chapter in sorted((base / "exemplier").glob("[0-9]*_*"), key=chapter_number)
+        (f"c/{name}", base / "exemplier" / name, sources(base / "exemplier" / name))
+        for name in CHAPTERS
     ]
     rust = base / "exemplier-rust"
     pages.append(("rust", rust, sources(rust, "*.rs")))
