@@ -11,6 +11,7 @@ the i18n plugin sees them like the written pages. A file is rewritten only
 when its content changes, so that `mkdocs serve` does not rebuild forever.
 """
 
+import re
 from pathlib import Path
 
 REPO = "https://github.com/alainlebret/os/blob/master"
@@ -84,3 +85,20 @@ def on_pre_build(config) -> None:
             put(docs / f"{name}.{lang}.md", page(directory, files, base, lang).encode())
     figure = base / "figures" / "programmation-systeme.svg"
     put(docs / "assets" / figure.name, figure.read_bytes())
+
+
+# The pages of docs/ link to the files of the repository (README of each
+# chapter, figures/), so that the links work when browsing GitHub. For the
+# site, these links are rewritten to the generated pages.
+SITE_LINKS = [
+    (re.compile(r"\]\(\.\./exemplier/([a-z]+)/README(?:\.fr)?\.md\)"), r"](c/\1.md)"),
+    (re.compile(r"\]\(\.\./exemplier-rust/README(?:\.fr)?\.md\)"), "](rust.md)"),
+    (re.compile(r"\]\(\.\./figures/([^)]+)\)"), r"](assets/\1)"),
+    (re.compile(r"\]\(([a-z-]+)\.(?:en|fr)\.md\)"), r"](\1.md)"),
+]
+
+
+def on_page_markdown(markdown: str, page, config, files) -> str:
+    for pattern, replacement in SITE_LINKS:
+        markdown = pattern.sub(replacement, markdown)
+    return markdown
