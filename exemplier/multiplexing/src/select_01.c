@@ -88,8 +88,12 @@ int main(void) {
     if (n == -1) {
         handle_fatal_error_and_exit("read");
     }
-    buffer[n] = '\0';
-    printf("You typed: %s", buffer);
+    if (n == 0) { /* Ctrl-D, or end of a redirected file */
+        printf("End of file: nothing to read.\n");
+    } else {
+        buffer[n] = '\0';
+        printf("You typed: %s", buffer);
+    }
 
     return EXIT_SUCCESS;
 }

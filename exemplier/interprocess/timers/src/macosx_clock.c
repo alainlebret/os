@@ -19,7 +19,9 @@
 /**
  * @file macosx_clock.c
  *
- * A simple program that uses timer and handles SIGALRM to create a clock.
+ * A simple program that uses timer and handles SIGALRM to create a clock. It
+ * uses setitimer(), available on macOS and Linux (see linux_clock.c for the
+ * POSIX timers, which macOS does not have).
  */
 
 #include <stdio.h>
@@ -108,14 +110,14 @@ int main(void) {
         exit(EXIT_FAILURE);
     }
 
-    printf("Timer is armed (macOS uses setitimer() and SIGALRM). Press Ctrl-C to quit.\n");
+    printf("Timer is armed (setitimer() and SIGALRM). Press Ctrl-C to quit.\n");
 
     /* Waiting for signals (blocked outside sigsuspend(): no lost wake-up) */
     while (!stop) {
         sigsuspend(&old_mask);
         if (ticked) {
             ticked = 0;
-            printf("%d:%d:%d (macOS, SIGALRM via setitimer)\n", (int) h, (int) m, (int) s);
+            printf("%d:%d:%d (SIGALRM via setitimer)\n", (int) h, (int) m, (int) s);
         }
     }
     sigprocmask(SIG_SETMASK, &old_mask, NULL);

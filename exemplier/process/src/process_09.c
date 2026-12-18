@@ -53,7 +53,7 @@ int main(void) {
     char *firefox_args1[] = {"firefox", "-url", "https://foad.ensicaen.fr",
                              "-new-tab", "-url", "https://gitlab.ecole.ensicaen.fr", NULL};
     char *firefox_args2[] = {"firefox", "--search", "chatgpt", NULL};
-    char *gedit_args[] = {"gedit", "pointeurs_et_cie1.c", NULL};
+    char *gedit_args[] = {"gedit", "src/process_09.c", NULL};
     char *vlc_args[] = {"vlc", "resources/test_pattern.mp4", NULL};
 
     /* child 1 executes firefox with firefox_args1 */

@@ -26,6 +26,7 @@
  *
  * Copies the text typed on the keyboard to a file named file.out. It reads input 
  * from the keyboard and writes it to the file until there is no more input.
+ * Warning: an existing file.out is replaced.
  */
 
 #define SIZE            80

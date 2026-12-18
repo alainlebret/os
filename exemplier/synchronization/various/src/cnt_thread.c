@@ -35,7 +35,7 @@
  * The counter is declared volatile: otherwise
  * the optimizer (-O2) may merge the loop into a single cnt += NB_ITERS.
  * Corrections: cnt_thread_mutex.c, cnt_thread_atomic.c and
- * ../semaphores/src/cnt_thread_semaphore.c.
+ * ../../semaphores/src/cnt_thread_semaphore.c.
  *
  * \code{.bash}
  *   $ gcc -O0 -pthread -o cnt_thread cnt_thread.c

@@ -29,7 +29,7 @@
 
 /**
  * @file message_sender.c
- * @brief Send messages throught a message queue.
+ * @brief Send messages through a message queue.
  */
 
 #define QUEUE_NAME "/myqueue"
@@ -63,6 +63,8 @@ int main(void) {
     }
 
     while (1) {
+        /* The whole structure is sent: no leftover bytes of the memory in it */
+        memset(&msg, 0, sizeof(msg));
         printf("Enter a sentence (or 'exit' to quit): ");
         if (fgets(msg.sentence, MAX_MSG_SIZE, stdin) == NULL) {
             break; /* EOF (Ctrl-D): otherwise the loop would never end */

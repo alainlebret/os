@@ -28,7 +28,8 @@
 /**
  * @file mkfifo_server.c
  *
- * A server program that returns the result of a a+b request sent by a client.
+ * A server program that returns the result of a request "a <op> b" sent by a client (op is
+ * '+', '-', '*' or '/').
  * They both communicate using fifos.
  *
  * Simplification: each read() is taken as one whole request. A pipe is a

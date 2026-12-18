@@ -16,13 +16,15 @@
  * limitations under the License.
  */
 #define _POSIX_C_SOURCE 200809L
+#define _DARWIN_C_SOURCE 1 /* O_NOFOLLOW with macOS */
 #include <stdio.h>     /* perror(), snprintf() */
 #include <stdlib.h>    /* exit() */
 #include <string.h>    /* strlen() */
 #include <unistd.h>    /* fork(), setsid(), chdir(), dup2(), _exit() */
 #include <fcntl.h>     /* open(), fcntl() */
-#include <signal.h>    /* sigaction() */
+#include <signal.h>    /* sigaction(), sigprocmask() */
 #include <time.h>      /* time() */
+#include <sys/select.h> /* pselect() */
 #include <sys/types.h> /* pid_t */
 #include <sys/stat.h>  /* umask() */
 
@@ -151,10 +153,18 @@ static void write_pid_file(void) {
 
 int main(void) {
     struct sigaction sa;
+    sigset_t mask, old_mask;
     char line[64];
     int log_fd;
 
     become_daemon();
+
+    /* SIGTERM is only received inside pselect(): no signal is lost between the
+       test of stop and the wait */
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGTERM);
+    if (sigprocmask(SIG_BLOCK, &mask, &old_mask) == -1)
+        fail("sigprocmask");
 
     /* Handler first: a SIGTERM sent as soon as the PID file exists is caught,
        and the PID file is removed */
@@ -172,13 +182,16 @@ int main(void) {
 
     redirect_standard_descriptors();
 
-    /* Service loop: sleep() is interrupted by SIGTERM */
+    /* Service loop: pselect() waits for PERIOD seconds, with the old mask, and
+       SIGTERM interrupts it */
     while (!stop) {
+        struct timespec period = { .tv_sec = PERIOD, .tv_nsec = 0 };
+
         snprintf(line, sizeof(line), "daemon %ld alive at %ld\n",
                  (long) getpid(), (long) time(NULL));
         if (write(log_fd, line, strlen(line)) == -1)
             break;
-        sleep(PERIOD);
+        pselect(0, NULL, NULL, NULL, &period, &old_mask);
     }
 
     snprintf(line, sizeof(line), "daemon %ld stopped\n", (long) getpid());

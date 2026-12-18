@@ -16,6 +16,7 @@
  * limitations under the License.
  */
 #define _POSIX_C_SOURCE 200809L
+#define _DARWIN_C_SOURCE 1 /* INADDR_LOOPBACK with macOS */
 #include <unistd.h>
 #include <string.h>
 #include <stdio.h>
@@ -139,6 +140,11 @@ void handle_child(int fd) {
             }
             outbuf_used = 0;
         }
+    }
+
+    /* End of the stream: send the last line, which has no '\n' */
+    if (result == 0 && outbuf_used > 0 && send_all(fd, outbuf, outbuf_used) == -1) {
+        perror("send");
     }
 
     close(fd);  /* Close the client socket */

@@ -54,7 +54,7 @@ jobs:
       # with status 0 (the others wait for the keyboard, a signal or another
       # program).
       - name: Run the examples
-        # 60 s, as in the sanitizers job: on a shared runner,
+        # 60 s: on a shared runner,
         # cnt_thread_semaphore (2 x 10^8 sem_wait/sem_post) once took
         # more than 20 s instead of about 6 s.
         run: exemplier/tests/run_examples.sh 60
@@ -75,11 +75,13 @@ jobs:
       - name: Build every example with the sanitizers
         run: make -C exemplier CC="gcc -fsanitize=address,undefined -fno-omit-frame-pointer -g"
       # Leaks are not reported: many examples end without freeing, on purpose.
+      # 180 s: with the sanitizers, cnt_thread_semaphore once took more than 60 s
+      # on a shared runner (about 6 s without them).
       - name: Run the examples
         env:
           ASAN_OPTIONS: detect_leaks=0
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-        run: exemplier/tests/run_examples.sh 60
+        run: exemplier/tests/run_examples.sh 180
       - name: Run the servers with their clients
         env:
           ASAN_OPTIONS: detect_leaks=0

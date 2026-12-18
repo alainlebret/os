@@ -17,8 +17,8 @@
  */
 #include <stdio.h>     /* printf() */
 #include <stdlib.h>    /* exit() */
-#include <unistd.h>    /* fork() */
-#include <sys/types.h> /* pid_t */
+#include <unistd.h>    /* write(), close() */
+#include <sys/types.h> /* mode_t */
 #include <sys/stat.h>  /* mkfifo() */
 #include <ctype.h>
 #include <fcntl.h>
@@ -46,14 +46,12 @@ void handle_fatal_error(const char *msg) {
  * Creates a named pipe.
  * @param name Name of the pipe.
  * @param mode Permissions access.
- * @return The pipe identifier.
  */
-int create_pipe(const char *name, mode_t mode) {
+void create_pipe(const char *name, mode_t mode) {
     /* EEXIST: the pipe already exists (previous run), we can use it */
     if (mkfifo(name, mode) == -1 && errno != EEXIST) {
         handle_fatal_error("Error [mkfifo()]");
     }
-    return 0; /* If mkfifo is successful */
 }
 
 /**

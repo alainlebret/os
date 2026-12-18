@@ -17,7 +17,7 @@
  */
 #include <stdio.h>     /* printf() */
 #include <stdlib.h>    /* exit() */
-#include <unistd.h>    /* fork() */
+#include <unistd.h>    /* read(), close(), unlink() */
 #include <sys/types.h> /* pid_t */
 #include <sys/stat.h>  /* mkfifo() */
 #include <ctype.h>

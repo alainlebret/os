@@ -36,7 +36,8 @@
  * Key points:
  *   - the file is opened in O_RDWR: with MAP_SHARED, PROT_WRITE requires
  *     it (otherwise mmap() fails with EACCES);
- *   - the modifications of the memory area are carried over to the file;
+ *   - the modifications of the memory area are carried over to the file: the
+ *     original text is lost;
  *   - mmap() returns MAP_FAILED (not NULL) on failure;
  *   - an empty file cannot be mapped (length 0 gives EINVAL).
  *
@@ -49,7 +50,11 @@
  */
 
 int main(int argc, char *argv[]) {
-    const char *filename = (argc > 1) ? argv[1] : "notes.txt";
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <file>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+    const char *filename = argv[1];
 
     int fd = open(filename, O_RDWR);
     if (fd == -1) { perror("open"); exit(EXIT_FAILURE); }

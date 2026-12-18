@@ -33,6 +33,7 @@
  * fork() copies the file descriptor table, not the open file description:
  * both processes therefore share the same current position. The child
  * reads "abc", so the parent then reads from offset 3 and prints "def".
+ * Warning: the program creates f.txt, and replaces it if it exists.
  *
  * \code{.bash}
  *   $ ./fork_shared_offset

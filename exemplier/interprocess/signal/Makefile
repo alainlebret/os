@@ -19,11 +19,11 @@ all: directories $(bins)
 directories:
 	@mkdir -p $(BIN_DIR)
 
-# General rule to create object files (excluding color_changer.c)
+# General rule to create object files
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Pattern rule for other executables (excluding color_changer)
+# Pattern rule for the executables
 $(BIN_DIR)/%: $(OBJ_DIR)/%.o
 	$(CC) $< -o $@ $(LDFLAGS)
 

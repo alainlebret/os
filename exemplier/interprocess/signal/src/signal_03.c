@@ -17,7 +17,7 @@
  */
 #include <stdio.h>     /* printf() */
 #include <stdlib.h>    /* exit() */
-#include <unistd.h>    /* fork() */
+#include <unistd.h>    /* alarm() */
 #include <signal.h>    /* sigaction(), sigprocmask(), sigsuspend() */
 #include <string.h>    /* memset() */
 

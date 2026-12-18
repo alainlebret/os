@@ -180,7 +180,7 @@ function customize_makefile() {
     read -r input
     DEFAULT_HEADER_PATH=${input:-include}
 
-    echo "Spécifiez les bibliothèques utilisées (par défaut : lm) :"
+    echo "Spécifiez les bibliothèques utilisées (par défaut : -lm) :"
     read -r input
     DEFAULT_LIBS=${input:--lm}
 

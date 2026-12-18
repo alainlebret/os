@@ -39,7 +39,8 @@ if [ $# -eq 1 ]; then
     mkdir trash || { echo "Failed to create trash directory"; exit 1; }
   fi
 
-  # Move the file to the trash directory with confirmation
+  # Move the file to the trash directory (-i: asks for a confirmation only
+  # if a file with the same name is already there)
   mv -i -v -- "$file_to_move" trash
 else
   echo "Usage: $0 <filename>"

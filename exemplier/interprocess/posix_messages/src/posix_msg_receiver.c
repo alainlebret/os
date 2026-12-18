@@ -100,7 +100,7 @@ int main(int argc, char *argv[]) {
             nb_messages++;
         } while (current_time - start_time < 1000000L); /* 1 second in microseconds */
 
-        fprintf(stdout, "min = %3ld max = %3ld moy= %5.1f\n",
+        fprintf(stdout, "min = %3ld max = %3ld avg= %5.1f\n",
                 min_duration, max_duration, ((float) sum_durations) / nb_messages);
     }
 }

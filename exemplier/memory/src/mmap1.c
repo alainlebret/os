@@ -21,7 +21,7 @@
 #include <unistd.h>    /* write(), close() */
 #include <fcntl.h>     /* open() opening flags and file modes */
 #include <sys/mman.h>  /* mmap() */
-#include <sys/stat.h>  /* stat() */
+#include <sys/stat.h>  /* fstat() */
 #include <sys/types.h>
 #include <ctype.h>     /* isalpha(), isspace() */
 #include <assert.h>
@@ -74,6 +74,7 @@ int main(int argc, char *argv[]) {
 
     int fd;
     long file_size;
+    int displayed = 0; /* characters already displayed */
     char *mapping;
 
     fd = open(argv[1], O_RDONLY);
@@ -99,13 +100,16 @@ int main(int argc, char *argv[]) {
     }
 
     /* The mapping is read like an array: here, only the characters that
-       are neither letters nor spaces (digits, punctuation) are displayed */
+       are neither letters nor spaces (digits, punctuation) are displayed,
+       80 on each line */
     for (long i = 0; i < file_size; i++) {
-        if (i % 80 == 79) {
-            putchar('\n');
-        } else if (!isalpha((unsigned char) mapping[i]) &&
-                   !isspace((unsigned char) mapping[i])) {
+        if (!isalpha((unsigned char) mapping[i]) &&
+            !isspace((unsigned char) mapping[i])) {
             putchar(mapping[i]);
+            displayed++;
+            if (displayed % 80 == 0) {
+                putchar('\n');
+            }
         }
     }
 

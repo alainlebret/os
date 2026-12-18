@@ -18,7 +18,7 @@
 
 #include <stdio.h>     /* printf() */
 #include <stdlib.h>    /* random(), exit() */
-#include <unistd.h>    /* fork(), sleep() */
+#include <unistd.h>    /* write(), _exit(), sleep(), getpid() */
 #include <sys/types.h> /* pid_t */
 #include <signal.h>    /* signal handling */
 #include <math.h>      /* sqrt() - link with -lm */

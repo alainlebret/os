@@ -73,7 +73,7 @@ gboolean on_draw_event(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
             cairo_fill(cr);
         }
     }
-    return FALSE; /* Event propagation stops here */
+    return FALSE; /* FALSE: the event continues to be propagated */
 }
 
 int main(int argc, char *argv[]) {

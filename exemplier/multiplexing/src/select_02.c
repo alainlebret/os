@@ -128,8 +128,12 @@ int main(void) {
             if (n == -1) {
                 handle_fatal_error_and_exit("read");
             }
-            buffer[n] = '\0';
-            printf("Ready: pipe from child 1 - message: \"%s\"\n", buffer);
+            if (n == 0) { /* child 1 has ended without writing */
+                printf("Ready: pipe from child 1 - end of file\n");
+            } else {
+                buffer[n] = '\0';
+                printf("Ready: pipe from child 1 - message: \"%s\"\n", buffer);
+            }
             close(pipe1[0]);
             pipe1[0] = -1;
             done++;
@@ -139,8 +143,12 @@ int main(void) {
             if (n == -1) {
                 handle_fatal_error_and_exit("read");
             }
-            buffer[n] = '\0';
-            printf("Ready: pipe from child 2 - message: \"%s\"\n", buffer);
+            if (n == 0) { /* child 2 has ended without writing */
+                printf("Ready: pipe from child 2 - end of file\n");
+            } else {
+                buffer[n] = '\0';
+                printf("Ready: pipe from child 2 - message: \"%s\"\n", buffer);
+            }
             close(pipe2[0]);
             pipe2[0] = -1;
             done++;

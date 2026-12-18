@@ -18,7 +18,7 @@
 
 #include <stdio.h>     /* printf() */
 #include <stdlib.h>    /* random(), exit(), malloc(), free() */
-#include <unistd.h>    /* fork(), sleep() */
+#include <unistd.h>    /* write(), _exit(), sleep(), getpid() */
 #include <signal.h>    /* sigaction */
 #include <sys/types.h> /* pid_t */
 

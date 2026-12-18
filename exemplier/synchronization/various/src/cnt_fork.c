@@ -36,7 +36,7 @@
  * but the result is wrong and changes at each execution.
  * The counter is accessed through a volatile pointer so that the optimizer
  * does not merge the loop. Correction with a named semaphore:
- * ../semaphores/src/cnt_fork_named_semaphore.c.
+ * ../../semaphores/src/cnt_fork_named_semaphore.c.
  * Link with \c -lrt under Linux.
  *
  * \code{.bash}

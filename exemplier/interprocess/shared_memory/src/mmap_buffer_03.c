@@ -74,11 +74,11 @@ int initialize_semaphores(void) {
        (field val), which the program must define itself on Linux; passing
        an int works on the usual ABIs (Linux, macOS), as here. */
     if (semctl(semid, BUFFER_SPACE, SETVAL, BUFFER_SIZE) < 0) {
-        handle_fatal_error("Error first [semctrl()]");
+        handle_fatal_error("Error first [semctl()]");
     }
 
     if (semctl(semid, BUFFER_USED, SETVAL, 0) < 0) {
-        handle_fatal_error("Error second [semctrl()]");
+        handle_fatal_error("Error second [semctl()]");
     }
 
     return semid;

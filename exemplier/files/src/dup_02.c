@@ -29,7 +29,7 @@
  * output redirection: "cmd > file.txt".
  *
  * After the dup2() call, every printf() writes to output.txt instead of
- * the terminal.
+ * the terminal. Warning: an existing output.txt is replaced.
  *
  * \code{.bash}
  *   $ ./dup_02

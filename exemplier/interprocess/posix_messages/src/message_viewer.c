@@ -28,7 +28,7 @@
 
 /**
  * @file message_viewer.c
- * @brief Receive messages throught a message queue.
+ * @brief Receive messages through a message queue.
  */
 
 #define QUEUE_NAME "/myqueue"

@@ -35,6 +35,10 @@
  *
  * Run it in two terminals: both processes open the same named semaphore
  * (initial value 1), so the second P() blocks until the other one does V().
+ *
+ * The named semaphore survives the program: after "p" then "q", it is still 0
+ * and the next run blocks at its first "p". Use "x" to remove it: the next run
+ * creates it again with the value 1.
  */
 
 #define SEM_PATH "/thesemaphore"
@@ -58,7 +62,7 @@ semaphore_t *create_and_open_semaphore(char *name) {
     semaphore_t *sem = NULL;
 
     /* No O_EXCL: a second process opens the existing semaphore */
-    sem = sem_open(name, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR, 1);
+    sem = sem_open(name, O_CREAT, S_IRUSR | S_IWUSR, 1);
     if (sem == SEM_FAILED) {
         handle_fatal_error("Error [sem_open()]");
     }
@@ -132,7 +136,8 @@ int main(void) {
                 printf("Semaphore destroyed.\n");
                 return EXIT_SUCCESS; /* Exit after destruction */
             case 'Q':
-                return EXIT_SUCCESS; /* Clean exit */
+                sem_close(sem);      /* the semaphore itself remains */
+                return EXIT_SUCCESS;
             default:
                 printf("Invalid choice. Use 'p', 'v', 'x', or 'q'.\n");
         }

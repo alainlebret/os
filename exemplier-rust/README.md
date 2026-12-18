@@ -4,7 +4,7 @@
 
 This subfolder contains the Rust version of the examples used in the operating systems course.
 
-The examples are organized as a Cargo workspace (`nix` crate 0.30): `cargo build` at the root of
+The examples are organized as a Cargo workspace (`nix` crate 0.32): `cargo build` at the root of
 `exemplier-rust/` builds them all; `cargo run -p process_05` runs one of them (or `cargo run`
 in its folder). Each example corresponds to the C file with the same name in `../exemplier/`.
 

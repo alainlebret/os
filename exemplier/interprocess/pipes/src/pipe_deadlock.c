@@ -90,7 +90,7 @@ int main(void) {
         close(t1[1]);                  /* unused ends */
         close(t2[0]);
         if (read(t1[0], buf, sizeof(buf)) == -1      /* waits */
-            || write(t2[1], "reponse", 7) == -1) {
+            || write(t2[1], "answer", 6) == -1) {
             perror("child");
             exit(EXIT_FAILURE);
         }
@@ -115,7 +115,7 @@ int main(void) {
     fflush(stdout);
 
     if (read(t2[0], buf, sizeof(buf)) == -1          /* waits */
-        || write(t1[1], "requete", 7) == -1) {
+        || write(t1[1], "request", 7) == -1) {
         perror("parent");
         exit(EXIT_FAILURE);
     }

@@ -108,7 +108,7 @@ int main(void) {
 
     /* remove the mapped memory segment from the address space of the process */
     if (munmap(shm_base, SIZE) == -1) {
-        handle_error("Error [unmap()]: ");
+        handle_error("Error [munmap()]: ");
     }
 
     /* close the shared memory segment as if it was a file */

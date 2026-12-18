@@ -21,6 +21,7 @@ process fork_memory => ^parent: x = 10$
 process launcher true
 process process_01
 process process_02 => ^Parent process .* ends with variable: 10$
+process process_03
 process process_04b
 process process_06a
 process process_07 => killed by signal 15$
@@ -58,6 +59,8 @@ interprocess/pipes anonymous_pipe_01
 interprocess/pipes anonymous_pipe_02
 interprocess/pipes pipe_supervisor => ^success: exit code 0
 interprocess/posix_messages message_sender
+interprocess/shared_memory mmap_buffer_01
+interprocess/shared_memory mmap_buffer_02
 interprocess/shared_memory mmap_buffer_03
 interprocess/shared_memory mmap_buffer_04
 interprocess/shared_memory posix_shm_creator
@@ -65,9 +68,11 @@ interprocess/shared_memory posix_shm_fork_wait
 linux: interprocess/shared_memory posix_shm_ping_pong => ^parent: 1$
 interprocess/shared_memory posix_shm_simple_1
 interprocess/shared_memory posix_shm_simple_2
+linux: interprocess/shared_memory posix_shm_simple_3
 interprocess/shared_memory posix_shm_spacebattle
 interprocess/shared_memory posix_shm_two_pages
 interprocess/shared_memory unix_shm_producer
+interprocess/signal signal_04
 interprocess/signal signal_kill_child => killed by signal [0-9]+
 interprocess/unix_messages test_message
 
@@ -80,9 +85,11 @@ multiplexing poll_02
 multiplexing select_01
 multiplexing select_02
 
+threads barrier
 threads knowing_nbcores
 threads matrix_product_threads => results identical$
 threads pb_reentrant
+threads test_fork
 threads test_pthread
 threads thread_01
 threads thread_02
@@ -92,7 +99,9 @@ threads thread_detached
 threads thread_hello
 threads thread_shared_variables => \(svar=2\)$
 threads thread_square => ^49$
+threads thread_with_conditions
 threads thread_with_shm_and_mutex => ^20$
+threads thread_with_signal
 threads timer_and_citizens
 threads without_pb_reentrant
 

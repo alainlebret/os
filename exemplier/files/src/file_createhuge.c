@@ -29,6 +29,15 @@
  * @file file_createhuge.c
  *
  * A simple example that uses the lseek() primitive to create a huge file.
+ *
+ * The file is sparse: lseek() moves beyond its end, and only the last byte is
+ * written. The hole before it reads as zeros but, on most filesystems, takes
+ * no block on the disk. Compare the size and the space really used:
+ * \code{.bash}
+ *   $ ./file_createhuge huge.bin 2
+ *   $ ls -lh huge.bin
+ *   $ du -h huge.bin
+ * \endcode
  */
 
 /**

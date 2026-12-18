@@ -27,7 +27,10 @@
  * @file file_create.c
  *
  * Demonstrates the use of the open() system call to safely create a new file
- * with specified permissions.
+ * with specified permissions. The kernel removes the permissions set in the
+ * umask of the process: the file gets mode & ~umask. With the usual umask 022,
+ * the group does not obtain the write permission that is requested here (see
+ * "umask" and "ls -l").
  */
 
 /**
@@ -52,7 +55,7 @@ int main(int argc, char *argv[]) {
     }
 
     filename = argv[1];
-    mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH; /* User and group read/write, others read */
+    mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH; /* Requested: user and group read/write, others read */
 
     /* Create the file */
     fd = open(filename, O_WRONLY | O_EXCL | O_CREAT, mode);

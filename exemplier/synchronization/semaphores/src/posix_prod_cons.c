@@ -60,7 +60,7 @@ void display_buffer(int *buffer) {
 
 semaphore_t *setup_semaphore(const char *name, unsigned int value) {
     sem_unlink(name);  /* removes a semaphore left by a crash */
-    semaphore_t *sem = sem_open(name, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR, value);
+    semaphore_t *sem = sem_open(name, O_CREAT, S_IRUSR | S_IWUSR, value);
     if (sem == SEM_FAILED) {
         handle_fatal_error("sem_open failed");
     }

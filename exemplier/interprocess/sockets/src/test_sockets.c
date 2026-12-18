@@ -35,13 +35,16 @@
  * refused with EPROTONOSUPPORT, even for root.
  */
 
+static volatile sig_atomic_t stop = 0;
+
 /**
- * New handler of the SIGINT signal: it only interrupts pause() (printf()
- * and exit() are not async-signal-safe, so main() displays the message).
+ * New handler of the SIGINT signal: it only sets a flag (printf() and exit()
+ * are not async-signal-safe, so main() displays the message).
  * @param sig Number of the signal
  */
 void handle(int sig) {
     (void) sig;
+    stop = 1;
 }
 
 int main(void) {
@@ -54,10 +57,21 @@ int main(void) {
     int s7;
     int s8;
     struct sigaction action;
+    sigset_t mask;
+    sigset_t old_mask;
 
     memset(&action, 0, sizeof(action));
     action.sa_handler = &handle;
     sigemptyset(&action.sa_mask);
+
+    /* SIGINT stays blocked, except inside sigsuspend(): a Ctrl-C that arrives
+       before the wait is not lost */
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGINT);
+    if (sigprocmask(SIG_BLOCK, &mask, &old_mask) == -1) {
+        perror("sigprocmask");
+        exit(EXIT_FAILURE);
+    }
 
     /* install the new handler of the SIGINT signal */
     if (sigaction(SIGINT, &action, NULL) == -1) {
@@ -125,7 +139,10 @@ int main(void) {
     /* wait for Ctrl-C (SIGINT) */
     printf("PID %ld: observe the sockets with \"lsof -p %ld\", then Ctrl-C\n",
            (long) getpid(), (long) getpid());
-    pause();
+    fflush(stdout);
+    while (!stop) {
+        sigsuspend(&old_mask);
+    }
     printf("SIGINT signal received!\n");
 
     int sockets[] = {s1, s2, s3, s4, s5, s6, s7, s8};

@@ -63,7 +63,6 @@ void do_when_sigusr2(int sig) {
 }
 
 int main(void) {
-    int is_ok;
     sigset_t set;
     sigset_t oset;
     struct sigaction action;
@@ -74,13 +73,8 @@ int main(void) {
     sigdelset(&set, SIGUSR1);
     sigdelset(&set, SIGUSR2);
     /* Install the mask to receive only SIGUSR1 and SIGUSR2 */
-    is_ok = sigprocmask(SIG_SETMASK, &set, &oset);
-
-    if (is_ok == -1) {
-        perror("PB");
-    }
-    if (sigismember(&set, SIGUSR1) || sigismember(&set, SIGUSR2)) {
-        printf("Problem with the mask\n");
+    if (sigprocmask(SIG_SETMASK, &set, &oset) == -1) {
+        perror("sigprocmask");
         exit(EXIT_FAILURE);
     }
     if (!sigismember(&oset, SIGUSR1) && !sigismember(&oset, SIGUSR2)) {

@@ -17,7 +17,7 @@
  */
 #include <stdio.h>     /* printf() */
 #include <stdlib.h>    /* exit() */
-#include <unistd.h>    /* fork() and pause() */
+#include <unistd.h>    /* getpid(), sleep() */
 #include <sys/types.h> /* pid_t */
 #include <signal.h>    /* sigaction */
 
@@ -31,8 +31,6 @@
 
 /** A group of signals to be blocked by the process */
 int signals[NBR_SIGNALS] = {SIGINT, SIGTERM};
-
-/** An array to store the old signal handlers */
 
 int main(void) {
     int i;

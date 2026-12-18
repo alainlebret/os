@@ -46,7 +46,7 @@ void handle_fatal_error(const char *msg) {
 }
 
 /**
- * Manages the parent process. It reads integers from keyboard ans writes
+ * Manages the parent process. It reads integers from keyboard and writes
  * them in the pipe. It sends -1 to stop communication.
  * @param pipe The anonymous pipe descriptors
  */

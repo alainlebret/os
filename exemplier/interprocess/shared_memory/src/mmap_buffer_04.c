@@ -133,7 +133,8 @@ void V(int semid, int index) {
 }
 
 /**
- * Writes the square of a serie of integers onto the shared memory.
+ * Writes a serie of integers onto the shared memory: 100 * id + i, so that each
+ * value tells its producer (id) and its rank (i).
  */
 void write_memory(int id, int *buffer, int *in, int *out, int semid) {
     int value;

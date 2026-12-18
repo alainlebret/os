@@ -4,7 +4,7 @@
 
 Ce sous-dossier contient la version en Rust des exemples utilisés dans le cours de systèmes d'exploitation.
 
-Les exemples forment un *workspace* Cargo (crate `nix` 0.30) : `cargo build` à la racine de
+Les exemples forment un *workspace* Cargo (crate `nix` 0.32) : `cargo build` à la racine de
 `exemplier-rust/` les construit tous ; `cargo run -p process_05` lance l'un d'eux (ou `cargo run`
 dans son dossier). Chacun correspond au fichier C de même nom de `../exemplier/`.
 

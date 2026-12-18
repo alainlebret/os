@@ -36,8 +36,8 @@ while [ "$continue_loop" = "y" ]; do
     echo "Q: Quit"
     echo
 
-    # Read user choice in silent mode
-    read -s -r choice
+    # Read user choice in silent mode (end of input: quit)
+    read -s -r choice || choice=q
     echo
 
     # Process user choice

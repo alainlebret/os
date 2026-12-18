@@ -19,7 +19,7 @@ ifeq ($(UNAME), Linux)
     GTK_LDFLAGS += -lrt
 endif
 
-# macOS-specific settings
+# GTK settings (when it is installed)
 ifeq ($(HAVE_GTK), yes)
     CFLAGS += $(shell pkg-config --cflags gtk+-3.0)
     GTK_LDFLAGS += $(shell pkg-config --libs gtk+-3.0)

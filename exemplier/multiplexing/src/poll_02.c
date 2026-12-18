@@ -121,8 +121,12 @@ int main(void) {
             if (n == -1) {
                 handle_fatal_error_and_exit("read");
             }
-            buffer[n] = '\0';
-            printf("Ready: pipe %d - message: \"%s\"\n", i, buffer);
+            if (n == 0) { /* the child has ended without writing */
+                printf("Ready: pipe %d - end of file\n", i);
+            } else {
+                buffer[n] = '\0';
+                printf("Ready: pipe %d - message: \"%s\"\n", i, buffer);
+            }
             close(fds[i].fd);
             fds[i].fd = -1; /* Remove from future poll() calls */
             done++;

@@ -24,8 +24,8 @@
  * @file knowing_nbcores.c
  *
  * A simple program used to know how many cores (online processors) your
- * system has, using sysconf(_SC_NPROCESSORS_ONLN). This value is not
- * required by POSIX, but it is provided by Linux and macOS.
+ * system has, using sysconf(_SC_NPROCESSORS_ONLN). This value was added by
+ * POSIX.1-2024; Linux and macOS have provided it for much longer.
  */
 
 int main(void) {

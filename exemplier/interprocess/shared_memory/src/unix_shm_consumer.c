@@ -18,7 +18,7 @@
 
 #include <stdio.h>  /* printf() */
 #include <stdlib.h> /* exit() */
-#include <unistd.h> /* fork() */
+#include <unistd.h> /* sleep() */
 #include <sys/types.h> /* pid_t */
 #include <sys/ipc.h>
 #include <sys/shm.h>

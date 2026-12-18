@@ -6,7 +6,7 @@ BIN_DIR = bin
 
 # Automatic source file discovery (excluding pthread_barrier.c)
 src = $(filter-out $(SRC_DIR)/pthread_barrier.c, $(wildcard $(SRC_DIR)/*.c))
-# List of executables (excluding barrier)
+# List of executables
 bins = $(patsubst $(SRC_DIR)/%.c, $(BIN_DIR)/%, $(src))
 
 CC = gcc
@@ -16,10 +16,7 @@ CFLAGS = -Wall -Wextra -pedantic -std=c11 -O2 -D_DEFAULT_SOURCE -pthread
 # -pthread (compile and link) rather than -lpthread alone
 LDFLAGS = -pthread
 
-# Add the barrier executable
-all_bins = $(bins) $(BIN_DIR)/barrier
-
-all: directories $(all_bins)
+all: directories $(bins)
 
 # Rule to create directories
 directories:

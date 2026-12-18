@@ -16,6 +16,7 @@
  * limitations under the License.
  */
 #define _POSIX_C_SOURCE 200809L
+#define _DARWIN_C_SOURCE 1 /* INADDR_LOOPBACK with macOS */
 #include <stdio.h>      /* printf(), perror() */
 #include <stdlib.h>     /* exit() */
 #include <string.h>     /* memset() */
