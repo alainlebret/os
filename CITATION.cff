@@ -12,8 +12,8 @@ abstract: >-
 authors:
   - family-names: Lebret
     given-names: Alain
-version: "2026-2027"
-date-released: 2026-12-01
+version: "2026-2027.1"
+date-released: 2026-12-18
 license: Apache-2.0
 repository-code: "https://github.com/alainlebret/os"
 url: "https://alainlebret.com/os/"
