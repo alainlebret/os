@@ -237,6 +237,9 @@ hs_err_pid*
 /docs/rust.*.md
 /docs/assets/programmation-systeme.svg
 
+# Python bytecode (docs/gen_pages.py, imported by MkDocs)
+__pycache__/
+
 # Files written by the examples of files (dup_02, fork_shared_offset)
 exemplier/files/f.txt
 exemplier/files/sortie.txt

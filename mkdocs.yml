@@ -78,6 +78,7 @@ hooks:
 exclude_docs: |
   gen_pages.py
   requirements.txt
+  __pycache__/
 
 markdown_extensions:
   - admonition
