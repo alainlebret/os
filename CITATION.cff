@@ -20,8 +20,24 @@ url: "https://alainlebret.com/os/"
 keywords:
   - operating systems
   - system programming
+  - systems programming
   - POSIX
+  - Linux
   - Unix
   - C
   - Rust
+  - processes
+  - signals
+  - pipes
+  - message queues
+  - shared memory
+  - memory management
+  - interprocess communication
+  - synchronization
+  - semaphores
+  - threads
+  - pthreads
+  - sockets
+  - I/O multiplexing
   - teaching
+  - education
