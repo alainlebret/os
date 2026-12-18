@@ -242,4 +242,8 @@ __pycache__/
 
 # Files written by the examples of files (dup_02, fork_shared_offset)
 exemplier/files/f.txt
-exemplier/files/sortie.txt
+exemplier/files/output.txt
+
+# Local tool settings (AIDD, VS Code)
+.aidd/
+.vscode/

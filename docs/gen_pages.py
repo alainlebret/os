@@ -22,23 +22,15 @@ LABELS = {
 }
 
 
-# Order of the chapters in the site, as in the course. A chapter whose path
-# holds a slash is a subdirectory with a README and a page of its own.
+# Order of the chapters in the site, as in the course
 CHAPTERS = [
     "process", "shell", "files", "memory", "synchronization",
-    "interprocess", "interprocess/sockets", "multiplexing", "threads", "various",
+    "interprocess", "multiplexing", "threads", "various",
 ]
 
 
 def sources(root: Path, pattern: str = "*") -> list[Path]:
-    own_pages = [root.parent / c for c in CHAPTERS if c.startswith(f"{root.name}/")]
-    files = [
-        p
-        for p in root.rglob(pattern)
-        if p.suffix in LANGUAGES
-        and "target" not in p.parts
-        and not any(d in p.parents for d in own_pages)
-    ]
+    files = [p for p in root.rglob(pattern) if p.suffix in LANGUAGES and "target" not in p.parts]
     return sorted(files, key=lambda p: (len(p.relative_to(root).parts), str(p)))
 
 
@@ -83,7 +75,7 @@ def on_pre_build(config) -> None:
     base = Path(config["config_file_path"]).parent
     docs = Path(config["docs_dir"])
     pages = [
-        (f"c/{Path(name).name}", base / "exemplier" / name, sources(base / "exemplier" / name))
+        (f"c/{name}", base / "exemplier" / name, sources(base / "exemplier" / name))
         for name in CHAPTERS
     ]
     rust = base / "exemplier-rust"
@@ -99,8 +91,7 @@ def on_pre_build(config) -> None:
 # chapter, figures/), so that the links work when browsing GitHub. For the
 # site, these links are rewritten to the generated pages.
 SITE_LINKS = [
-    (re.compile(r"\]\(\.\./exemplier/(?:[a-z]+/)?([a-z]+)/README(?:\.fr)?\.md\)"), r"](c/\1.md)"),
-    (re.compile(r"\]\(sockets/README(?:\.fr)?\.md\)"), "](sockets.md)"),
+    (re.compile(r"\]\(\.\./exemplier/([a-z]+)/README(?:\.fr)?\.md(#[a-z-]+)?\)"), r"](c/\1.md\2)"),
     (re.compile(r"\]\(\.\./exemplier-rust/README(?:\.fr)?\.md\)"), "](rust.md)"),
     (re.compile(r"\]\(\.\./figures/([^)]+)\)"), r"](assets/\1)"),
     (re.compile(r"\]\(([a-z-]+)\.(?:en|fr)\.md\)"), r"](\1.md)"),

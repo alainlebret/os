@@ -1,6 +1,6 @@
-# Continuous integration: every example is built on Linux and macOS (the
-# programs are interactive, so they are only compiled, not run), the Rust
-# examples are checked, and the shell scripts are linted.
+# Continuous integration: every example is built on Linux and macOS, those
+# of exemplier/tests/examples.txt are run (the interactive ones are only
+# compiled), the Rust examples are checked, and the shell scripts are linted.
 name: CI
 
 on:

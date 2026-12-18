@@ -31,7 +31,7 @@
  * \code{.bash}
  *   $ ./dup_01
  *   Original stdout fd: 1
- *   Duplicate fd       : 3
+ *   Duplicate fd: 3
  *   Written via fd 1: hello from stdout
  *   Written via fd 3: hello from dup
  * \endcode
@@ -56,7 +56,7 @@ int main(void) {
         handle_fatal_error_and_exit("dup");
     }
 
-    printf("Duplicate fd       : %d\n", dup_fd);
+    printf("Duplicate fd: %d\n", dup_fd);
     fflush(stdout); /* empty the stdio buffer before writing directly to the descriptors */
 
     /* Both point to the same open file description: both write to the terminal */

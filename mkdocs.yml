@@ -66,7 +66,6 @@ plugins:
             Memory: Mémoire
             Synchronization: Synchronisation
             Interprocess communication: Communication entre processus
-            Sockets: Sockets
             I/O multiplexing: Multiplexage des entrées-sorties
             Threads: Threads
             Various: Divers
@@ -104,7 +103,6 @@ nav:
       - Memory: c/memory.md
       - Synchronization: c/synchronization.md
       - Interprocess communication: c/interprocess.md
-      - Sockets: c/sockets.md
       - I/O multiplexing: c/multiplexing.md
       - Threads: c/threads.md
       - Various: c/various.md

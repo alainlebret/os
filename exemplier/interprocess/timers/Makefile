@@ -7,7 +7,7 @@ BIN_DIR = bin
 src = $(wildcard $(SRC_DIR)/*.c)
 # timer_create() and SIGRTMIN do not exist on macOS: Linux-only examples
 ifeq ($(shell uname -s),Darwin)
-src := $(filter-out $(SRC_DIR)/linux_clock.c $(SRC_DIR)/posix_timer_tic.c, $(src))
+src := $(filter-out $(SRC_DIR)/linux_clock.c $(SRC_DIR)/posix_timer_tick.c, $(src))
 endif
 # List of executables
 bins = $(patsubst $(SRC_DIR)/%.c, $(BIN_DIR)/%, $(src))

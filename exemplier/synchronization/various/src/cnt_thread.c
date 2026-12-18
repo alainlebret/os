@@ -26,13 +26,13 @@
  * Running example, failed synchronization (thread version): two threads
  * increment a shared counter NB_ITERS times each, without protection.
  * Course, chapter "Synchronisation", slide "Rappel -- une mise à jour
- * perdue" (thread version), also shown in chapter os-08 "Threads".
+ * perdue" (thread version), also shown in chapter "Threads".
  *
  * cnt should be 200 000 000, but the result is wrong and changes from one
  * execution to the next: cnt++ is three instructions (Load, Add, Store),
  * so updates get lost when the two threads interleave.
  *
- * The counter is declared volatile, as suggested in the lecture: otherwise
+ * The counter is declared volatile: otherwise
  * the optimizer (-O2) may merge the loop into a single cnt += NB_ITERS.
  * Corrections: cnt_thread_mutex.c, cnt_thread_atomic.c and
  * ../semaphores/src/cnt_thread_semaphore.c.

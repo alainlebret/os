@@ -57,7 +57,7 @@ int main(int argc, char *argv[]) {
 
     int fd;
     long file_size;
-    char *projection;
+    char *mapping;
 
     fd = open(argv[1], O_RDONLY);
     if (fd == -1) {
@@ -67,32 +67,32 @@ int main(int argc, char *argv[]) {
 
     file_size = get_file_size(fd);
 
-    projection = mmap(NULL, file_size, PROT_READ, MAP_SHARED, fd, 0);
-    if (projection == MAP_FAILED) {
+    mapping = mmap(NULL, file_size, PROT_READ, MAP_SHARED, fd, 0);
+    if (mapping == MAP_FAILED) {
         perror("Error using mmap()");
         close(fd);
         exit(EXIT_FAILURE);
     }
 
-    if (write(TERMINAL, projection, file_size) == -1) {
+    if (write(TERMINAL, mapping, file_size) == -1) {
         perror("Error using write()");
-        munmap(projection, file_size);
+        munmap(mapping, file_size);
         close(fd);
         exit(EXIT_FAILURE);
     }
 
-    /* The projection is read like an array: here, only the characters that
+    /* The mapping is read like an array: here, only the characters that
        are neither letters nor spaces (digits, punctuation) are displayed */
     for (long i = 0; i < file_size; i++) {
         if (i % 80 == 79) {
             putchar('\n');
-        } else if (!isalpha((unsigned char) projection[i]) &&
-                   !isspace((unsigned char) projection[i])) {
-            putchar(projection[i]);
+        } else if (!isalpha((unsigned char) mapping[i]) &&
+                   !isspace((unsigned char) mapping[i])) {
+            putchar(mapping[i]);
         }
     }
 
-    munmap(projection, file_size);
+    munmap(mapping, file_size);
     close(fd);
 
     return EXIT_SUCCESS;

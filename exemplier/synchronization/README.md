@@ -6,7 +6,7 @@ This subsection focuses on file locking mechanisms in C for synchronization purp
 
 | File Name     | Description                                                             | Link                                                                                                           |
 |---------------|-------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| `lock_file.c` | Locks the file `/tmp/test_lock` with `lockf()`: run it twice (`./lock_file & ./lock_file`): the second process tries again every second ("déjà verrouillé") until the first one unlocks (course, chapter "Synchronisation") | [View](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/file_locking/src/lock_file.c) |
+| `lock_file.c` | Locks the file `/tmp/test_lock` with `lockf()`: run it twice (`./lock_file & ./lock_file`): the second process tries again every second ("already locked") until the first one unlocks (course, chapter "Synchronisation") | [View](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/file_locking/src/lock_file.c) |
 
 
 ## Semaphores

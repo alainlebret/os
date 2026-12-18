@@ -37,10 +37,9 @@
  * The order of the P operations matters: counting semaphore first, then
  * mutex (the reverse leads to a deadlock when the buffer is full).
  *
- * In the lecture both threads loop forever; here the producer deposits
- * NB_ITEMS values and the consumer removes as many, so that the program
- * ends. See prod_cons_conditions.c (../../various/src) for the variant
- * with a mutex and condition variables.
+ * The producer deposits NB_ITEMS values and the consumer removes as many,
+ * so that the program ends. See prod_cons_conditions.c (../../various/src)
+ * for the variant with a mutex and condition variables.
  *
  * LINUX ONLY: sem_init() is not implemented under macOS (ENOSYS).
  * Compile with \c -pthread.

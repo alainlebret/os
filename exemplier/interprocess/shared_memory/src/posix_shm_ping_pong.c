@@ -27,7 +27,7 @@
 /**
  * @file posix_shm_ping_pong.c
  *
- * Complete example of the lecture: a parent and a child play ping-pong
+ * A parent and a child play ping-pong
  * with a counter placed in a shared memory segment, synchronized by two
  * anonymous POSIX semaphores placed in the segment itself.
  * Course, chapter "Mémoire partagée", slide "Complément -- attente et

@@ -33,8 +33,8 @@
  *
  * The consumer opens the existing segment "/example" read-only (neither
  * O_CREAT nor ftruncate()) and displays its contents.
- * As suggested in the correction of exercise 1, it checks the size of the
- * segment first: reading a segment of 0 byte would raise SIGBUS.
+ * It checks the size of the segment first: reading a segment of 0 byte
+ * would raise SIGBUS.
  * Link with \c -lrt under Linux.
  *
  * \code{.bash}

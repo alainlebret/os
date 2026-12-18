@@ -27,7 +27,7 @@
 /**
  * @file posix_shm_two_pages.c
  *
- * Example 3 of the lecture: a segment of two pages, projected twice; a
+ * A segment of two pages, mapped twice; a
  * structure s1_t in the first page and a structure s2_t in the second one.
  * Course, chapter "Mémoire partagée": a richer exchange, over two
  * pages.
@@ -36,7 +36,7 @@
  * reads. The page size is asked with sysconf(): the offset given to mmap()
  * must be a multiple of it (otherwise EINVAL), and it is 16 KiB on some
  * ARM processors (compare with posix_shm_simple_3.c, which hard-codes 4096).
- * The two projections are not necessarily contiguous.
+ * The two mappings are not necessarily contiguous.
  * Link with \c -lrt under Linux.
  *
  * \code{.bash}

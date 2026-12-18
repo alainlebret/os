@@ -34,9 +34,8 @@
  * operation. Works under macOS, unlike the version with anonymous
  * semaphores (../../semaphores/src/prod_cons_3_semaphores.c).
  *
- * In the lecture both threads loop forever; here the producer deposits
- * NB_ITEMS values and the consumer removes as many, so that the program
- * ends.
+ * The producer deposits NB_ITEMS values and the consumer removes as many,
+ * so that the program ends.
  *
  * \code{.bash}
  *   $ ./prod_cons_conditions

@@ -23,7 +23,7 @@
 
 /**
  * @file mmap_anonymous.c
- * @brief Allocates 1 GiB with an anonymous projection (MAP_ANONYMOUS).
+ * @brief Allocates 1 GiB with an anonymous mapping (MAP_ANONYMOUS).
  *
  * Course, chapter "Mémoire virtuelle", slide "Projeter sans fichier".
  *
@@ -34,7 +34,7 @@
  *   - works like a dynamic allocation, without fragmenting the heap:
  *     munmap() returns the whole area to the system;
  *   - MAP_ANONYMOUS is standard since POSIX 2024; before: MAP_ANON (BSD)
- *     or a projection of /dev/zero;
+ *     or a mapping of /dev/zero;
  *   - with MAP_SHARED | MAP_ANONYMOUS, the area is shared with the
  *     children created by fork().
  *

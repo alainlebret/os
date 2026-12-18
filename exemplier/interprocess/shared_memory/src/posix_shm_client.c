@@ -129,7 +129,7 @@ int main(void) {
     if (memory == MAP_FAILED) {
         handle_error("Error [mmap()]");
     }
-    fprintf(stderr, "Shared memory of %zu bytes has been projected\n",
+    fprintf(stderr, "Shared memory of %zu bytes has been mapped\n",
             memory_size);
 
     while (!stop_requested) {

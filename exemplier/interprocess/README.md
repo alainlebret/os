@@ -52,11 +52,11 @@ This sub-section contains examples related to the use of shared memory for inter
 | `unix_shm.c`           | Child processes IPC/sharing System V memory and POSIX semaphore               | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/unix_shm.c)           |
 | `unix_shm_consumer.c`  | Consumer using an IPC/System V shared memory                                  | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/unix_shm_consumer.c)  |
 | `unix_shm_producer.c`  | Producer using an IPC/System V shared memory                                  | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/unix_shm_producer.c)  |
-| `posix_shm_spacebattle.c` | Example 1: creates, sizes, projects and frees a POSIX shared memory segment (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_spacebattle.c) |
+| `posix_shm_spacebattle.c` | Creates, sizes, maps and frees a POSIX shared memory segment (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_spacebattle.c) |
 | `posix_shm_creator.c` | Creator of the segment `/example`: writes a value and a message, waits for Enter, then removes it (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_creator.c) |
 | `posix_shm_consumer.c` | Consumer reading the existing segment `/example` read-only (checks its size first) (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_consumer.c) |
-| `posix_shm_fork_wait.c` | Example 2: the child writes 25 integers into the segment, the parent waits for it, then reads (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_fork_wait.c) |
-| `posix_shm_two_pages.c` | Example 3: segment of two pages projected twice (offset from `sysconf(_SC_PAGESIZE)`), exchange between parent and child (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_two_pages.c) |
+| `posix_shm_fork_wait.c` | The child writes 25 integers into the segment, the parent waits for it, then reads (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_fork_wait.c) |
+| `posix_shm_two_pages.c` | Segment of two pages mapped twice (offset from `sysconf(_SC_PAGESIZE)`), exchange between parent and child (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_two_pages.c) |
 | `posix_shm_ping_pong.c` | Parent/child ping-pong synchronized by two anonymous semaphores placed in the segment (**Linux only**: `sem_init()` is not implemented on macOS) (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_ping_pong.c) |
 
 
@@ -89,11 +89,25 @@ This sub-section contains examples related to timer handling for interprocess co
 |----------------|----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
 | `linux_clock.c`  | Handles POSIX timer to create a clock (Linux only: `timer_create()`, `SIGRTMIN`; see [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_03.c))                 | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/linux_clock.c)  |
 | `macosx_clock.c`  | Handles timer to create a clock (see [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_03.c))                                                | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/macosx_clock.c)  |
-| `posix_timer_tic.c`  | POSIX timer on `CLOCK_MONOTONIC` notifying SIGRTMIN: prints `tick` after 1.02 s, then every 500 ms (Linux) (course, chapter "Signaux", part "Minuteries POSIX") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/posix_timer_tic.c)  |
+| `posix_timer_tick.c`  | POSIX timer on `CLOCK_MONOTONIC` notifying SIGRTMIN: prints `tick` after 1.02 s, then every 500 ms (Linux) (course, chapter "Signaux", part "Minuteries POSIX") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/posix_timer_tick.c)  |
 
 # Sockets
 
-The TCP and UDP examples have their own page: [sockets](sockets/README.md).
+This sub-section contains examples related to the use of sockets for network communication in C. Below is a list of the source files with links to their content.
+
+| File Name             | Description | Link |
+|-----------------------|-------------|------|
+| `rotn_server.c` | A concurrent TCP server on port `PORT` (5001 by default) that sends back each received line obfuscated with ROT3; stops with an error message if the socket cannot be created | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/rotn_server.c) |
+| `test_sockets.c` | Opens 8 sockets (Unix/Internet, stream/datagram/raw) and waits for Ctrl-C, to observe them with `lsof -p <PID>`; raw sockets need root | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/test_sockets.c) |
+| `testbind1.c` | Demonstrates creating and binding a TCP/IP stream socket (optional port between 1 and 65535) | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/testbind1.c) |
+| `testbind2.c` | Demonstrates creating and binding a TCP/IP stream socket to a specific host (resolved with `getaddrinfo()`, port 5001) | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/testbind2.c) |
+| `resolve_name.c` | Demonstrates resolving a hostname to its IP address(es) using `getaddrinfo()` (formerly `testgethostbyname.c`: `gethostbyname()` is obsolete) | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/resolve_name.c) |
+| `echo_server_iterative.c` | Running example: iterative TCP echo server on port 5001 (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_iterative.c) |
+| `echo_server_concurrent.c` | Running example: concurrent TCP echo server (one child per client, children reaped on SIGCHLD) (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_concurrent.c) |
+| `echo_server_poll.c` | TCP echo server serving all its clients in a single process with `poll()` (course, chapter "Multiplexage des entrées/sorties") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_poll.c) |
+| `echo_client.c` | Running example: TCP client of the echo server, reads each echo up to the end of line (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_client.c) |
+| `udp_echo_server.c` | Running example: UDP echo receiver on port 5001 (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/udp_echo_server.c) |
+| `udp_echo_client.c` | Running example: UDP sender that sends a datagram and displays its echo (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/udp_echo_client.c) |
 
 # IPC/System V Messages
 

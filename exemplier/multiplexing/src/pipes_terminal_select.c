@@ -50,8 +50,8 @@
  *   [B] message 2
  *   [A] message 1
  *   [B] message 3
- *   bonjour
- *   bonjour
+ *   hello
+ *   hello
  *   ...
  * \endcode
  */

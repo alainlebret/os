@@ -79,7 +79,7 @@ void set_window_color(gpointer user_data) {
     close(pipe_fd);
     unlink(COLORPIPE);
 
-    /* Sort de la boucle principale de GTK */
+    /* Leave the GTK main loop */
     gdk_threads_enter();
     gtk_main_quit();
     gdk_threads_leave();
@@ -115,7 +115,7 @@ int main(int argc, char *argv[]) {
     thread_data.window = window;
     thread_data.pipe_fd = pipe_fd;
 
-    /* Initialise le support des threads pour GTK */
+    /* Initialize thread support for GTK */
     if (!g_thread_supported()) {
         g_thread_init(NULL);
         gdk_threads_init();

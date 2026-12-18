@@ -166,7 +166,7 @@ int main(void) {
             close(listener);       /* does not accept */
             serve(conn);
             close(conn);
-            exit(EXIT_SUCCESS);
+            _exit(EXIT_SUCCESS);   /* copied stdio buffers not flushed */
         }
         close(conn);               /* parent */
     }

@@ -27,12 +27,12 @@
 /**
  * @file posix_shm_fork_wait.c
  *
- * Example 2 of the lecture: a parent and a child sharing an array of 25
- * integers; the child writes, the parent waits for it, then reads.
+ * A parent and a child sharing an array of 25 integers; the child writes,
+ * the parent waits for it, then reads.
  * Course, chapter "Mémoire partagée": a parent and a child share one
  * object.
  *
- * The projection is made before fork(): the child inherits it and uses the
+ * The mapping is made before fork(): the child inherits it and uses the
  * same physical frames. wait() guarantees that the parent reads after the
  * writing of the child (compare with posix_shm_simple_1.c, which has no
  * synchronization).

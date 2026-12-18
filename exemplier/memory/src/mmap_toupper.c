@@ -27,7 +27,7 @@
 
 /**
  * @file mmap_toupper.c
- * @brief Modifies a file in place through a shared projection
+ * @brief Modifies a file in place through a shared mapping
  * (MAP_SHARED): converts it to upper case.
  *
  * Course, chapter "Mémoire virtuelle", slide "Le mode d'ouverture et les
@@ -38,13 +38,13 @@
  *     it (otherwise mmap() fails with EACCES);
  *   - the modifications of the memory area are carried over to the file;
  *   - mmap() returns MAP_FAILED (not NULL) on failure;
- *   - an empty file cannot be projected (length 0 gives EINVAL).
+ *   - an empty file cannot be mapped (length 0 gives EINVAL).
  *
  * \code{.bash}
- *   $ echo bonjour > notes.txt
+ *   $ echo hello > notes.txt
  *   $ ./mmap_toupper notes.txt
  *   $ cat notes.txt
- *   BONJOUR
+ *   HELLO
  * \endcode
  */
 

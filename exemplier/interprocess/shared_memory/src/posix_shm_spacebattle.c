@@ -26,14 +26,14 @@
 /**
  * @file posix_shm_spacebattle.c
  *
- * Example 1 of the lecture: creates a POSIX shared memory segment, sizes
- * it, projects it, works on it, then frees it.
+ * Creates a POSIX shared memory segment, sizes it, maps it, works on it,
+ * then frees it.
  * Course, chapter "Mémoire partagée", slide "Retirer le nom, fermer ou
  * déprojeter".
  *
  * Life cycle: shm_open() -> ftruncate() -> mmap() -> access -> munmap()
  * -> shm_unlink(). After mmap(), the descriptor can be closed: the
- * projection remains valid.
+ * mapping remains valid.
  * Link with \c -lrt under Linux.
  */
 

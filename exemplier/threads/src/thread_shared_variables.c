@@ -45,8 +45,8 @@
  *
  * \code{.bash}
  *   $ ./thread_shared_variables
- *   [0] : P1 (svar=1)
- *   [1] : P2 (svar=2)
+ *   [0]: P1 (svar=1)
+ *   [1]: P2 (svar=2)
  * \endcode
  */
 

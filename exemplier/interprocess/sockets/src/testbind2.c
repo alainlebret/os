@@ -31,7 +31,7 @@
  * The host name (or address) given on the command line is resolved with
  * getaddrinfo() (gethostbyname() was removed from POSIX in 2008). A stream
  * socket is then created and bound, on port 5001, to the first address that
- * works (slide "getaddrinfo() - essayer chaque adresse").
+ * works (slide "Complément -- résoudre un nom et essayer les adresses").
  *
  * \code{.bash}
  *   $ ./testbind2 localhost

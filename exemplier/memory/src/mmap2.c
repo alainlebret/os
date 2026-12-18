@@ -61,7 +61,7 @@ int main(int argc, char *argv[]) {
 
     file_size = get_file_size(argv[1]);
 
-    if (file_size == 0) {  /* an empty file cannot be projected (EINVAL) */
+    if (file_size == 0) {  /* an empty file cannot be mapped (EINVAL) */
         fprintf(stderr, "%s: empty file\n", argv[1]);
         exit(EXIT_FAILURE);
     }
@@ -85,7 +85,7 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
 
-    /* Project the input file in memory */
+    /* Map the input file into memory */
     src = mmap(NULL, file_size, PROT_READ, MAP_SHARED, fdin, 0);
     if (src == MAP_FAILED) {
         perror("Error using mmap() on source");

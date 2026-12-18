@@ -71,7 +71,7 @@ void handle_fatal_error(const char *message) {
 int create_semaphores(int nbr_semaphores) {
     int semid;
 
-    /* permission 0600 = lecture/modification by user */
+    /* permission 0600 = read/write by the owner */
     if ((semid = semget(IPC_PRIVATE, nbr_semaphores, IPC_CREAT | 0600))
         < 0) {
         handle_fatal_error("Error when creating semaphores");

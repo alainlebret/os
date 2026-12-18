@@ -15,7 +15,7 @@ dans son dossier). Chacun correspond au fichier C de même nom de `../exemplier/
 | `process/process_03` | `process_03.c` | Parent et enfant bloqués par `sleep()` |
 | `process/process_04a` | `process_04a.c` | Le parent n'attend jamais : l'enfant devient zombie (état `Z` dans `ps`) ; le parent dort avec `pause()` |
 | `process/process_04b` | `process_04b.c` | Le parent meurt avant l'enfant : l'enfant devient orphelin (`getppid()` change) |
-| `process/process_05` | `process_05.c` | Le parent attend l'enfant et décode son état : code de sortie ou signal (`WaitStatus::Exited` / `Signaled`) |
+| `process/process_05` | `process_05.c` | Le parent attend l'enfant et décode son état de terminaison : code de sortie ou signal (`WaitStatus::Exited` / `Signaled`) |
 | `process/process_06a` | `process_06a.c` | L'enfant est remplacé par `ls -al` (`CommandExt::exec()`) |
 | `process/process_06b` | `process_06b.c` | L'enfant est remplacé par `gnuplot`, qui trace `command.gp` (lancer dans ce dossier) |
 | `process/process_07` | `process_07.c` | Groupes de processus : `setpgid(0, 0)` dans l'enfant et le parent, puis `kill(-pgid, SIGTERM)` |

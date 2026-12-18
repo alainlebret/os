@@ -21,7 +21,8 @@
 //! (setpgid(pid, pid)), so that the group exists whoever runs first, then sends
 //! SIGTERM to the whole group with kill(-pgid, SIGTERM).
 //!
-//! Course "Operating Systems", chapter "Signaux", slide "Groupes de processus".
+//! Course "Operating Systems", chapter "Signaux", slide
+//! "Envoyer un signal à un processus ou à un groupe".
 
 use nix::sys::signal::{kill, Signal};
 use nix::sys::wait::{waitpid, WaitStatus};

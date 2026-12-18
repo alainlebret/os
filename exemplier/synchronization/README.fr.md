@@ -6,7 +6,7 @@ Cette sous-section porte sur les mécanismes de verrouillage de fichiers en C à
 
 | Fichier       | Description                                                             | Lien                                                                                                           |
 |---------------|-------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| `lock_file.c` | Verrouille le fichier `/tmp/test_lock` avec `lockf()` : le lancer deux fois (`./lock_file & ./lock_file`) : le second processus réessaie toutes les secondes ("déjà verrouillé") jusqu'à ce que le premier déverrouille (cours, chapitre "Synchronisation") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/file_locking/src/lock_file.c) |
+| `lock_file.c` | Verrouille le fichier `/tmp/test_lock` avec `lockf()` : le lancer deux fois (`./lock_file & ./lock_file`) : le second processus réessaie toutes les secondes ("already locked") jusqu'à ce que le premier déverrouille (cours, chapitre "Synchronisation") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/file_locking/src/lock_file.c) |
 
 
 ## Sémaphores

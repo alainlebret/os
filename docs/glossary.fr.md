@@ -14,10 +14,10 @@ Les diaporamas et le manuel du cours sont en français ; le code des exemples, s
 | identifiant de processus (PID), du parent (PPID) | process ID (PID), parent process ID (PPID) | `getpid(2)` |
 | état de terminaison | termination status (`wstatus`) | `wait(2)` |
 | code de sortie | exit status, exit code | `exit(3)`, `_exit(2)` |
-| zombie, orphelin | zombie, orphan | `wait(2)` |
+| zombie, orphelin | zombie, orphan | `wait(2)` (zombie) |
 | ordonnanceur | scheduler | `sched(7)` |
 | prêt, élu, bloqué | ready, running, blocked |  |
-| quantum | time slice | `sched(7)` |
+| quantum | time slice, time quantum | `sched(7)` |
 | commutation de contexte | context switch |  |
 | bloc de contrôle de processus | process control block (PCB) |  |
 | coeur | core |  |
@@ -32,7 +32,7 @@ Les diaporamas et le manuel du cours sont en français ; le code des exemples, s
 | position courante | file offset | `lseek(2)` |
 | i-noeud | inode | `inode(7)` |
 | tampon | buffer | `setvbuf(3)` |
-| redirection | redirection | `dup(2)` |
+| redirection | redirection | `bash(1)` |
 
 ## Signaux
 
@@ -54,7 +54,7 @@ Les diaporamas et le manuel du cours sont en français ; le code des exemples, s
 | projection en mémoire | memory mapping | `mmap(2)` |
 | espace d'adressage | address space |  |
 | page | page | `sysconf(3)` |
-| multiplexage des entrées-sorties | I/O multiplexing | `select(2)`, `poll(2)` |
+| multiplexage des entrées-sorties | I/O multiplexing | `select(2)` |
 
 ## Threads et synchronisation
 

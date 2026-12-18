@@ -32,7 +32,7 @@
  * dimensionner et projeter" and "Créateur -- écrire, annoncer, attendre".
  *
  * The creator creates the segment "/example", sizes it, writes a value and
- * a message, then waits for the Enter key before freeing the projection
+ * a message, then waits for the Enter key before removing the mapping
  * and removing the name.
  * Link with \c -lrt under Linux.
  *

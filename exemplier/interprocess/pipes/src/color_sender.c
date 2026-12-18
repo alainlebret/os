@@ -74,7 +74,7 @@ int main(void) {
         }
         trim_newline(color_name); /* remove the newline character */
 
-        /* Ecriture de la couleur vers le tube */
+        /* Write the color into the pipe */
         bytes_written = write(pipe_fd, color_name, strlen(color_name) + 1);
         if (bytes_written == -1) {
             perror("Error writing to pipe");

@@ -25,7 +25,7 @@
 #include <time.h>      /* timer_create(), timer_settime() */
 
 /**
- * @file posix_timer_tic.c
+ * @file posix_timer_tick.c
  * @brief A periodic POSIX timer that prints "tick" (Linux only).
  *
  * Course "Operating Systems", chapter "Signaux", part "Minuteries POSIX",
@@ -41,7 +41,7 @@
  * (setitimer()). With glibc < 2.34, link with -lrt.
  *
  * \code{.bash}
- *   $ ./posix_timer_tic
+ *   $ ./posix_timer_tick
  *   tick
  *   tick
  *   ^C

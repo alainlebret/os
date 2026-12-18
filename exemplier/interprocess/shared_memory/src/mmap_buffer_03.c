@@ -63,7 +63,7 @@ void handle_fatal_error(const char *message) {
 int initialize_semaphores(void) {
     int semid;
 
-    /* permission 0600 = lecture/modification by user */
+    /* permission 0600 = read/write by the owner */
     if ((semid = semget(IPC_PRIVATE, NBR_SEMAPHORES, IPC_CREAT | 0600))
         < 0) {
         handle_fatal_error("Error [semget()]");
