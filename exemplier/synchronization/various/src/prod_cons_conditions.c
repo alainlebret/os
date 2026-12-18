@@ -24,9 +24,10 @@
  * @file prod_cons_conditions.c
  *
  * Producer / consumer with a circular buffer of N slots, a mutex and two
- * condition variables (non_plein, non_vide), between two threads.
- * Lecture: chapter os-10 "Synchronisation" ("Variante : mutex et
- * conditions").
+ * condition variables (not_full, not_empty), between two threads.
+ * Course, chapter "Synchronisation", slides "Variable de condition --
+ * attendre que ready devienne vrai" and "Retester le prédicat dans une
+ * boucle".
  *
  * The producer waits while the buffer is full (nb == N), the consumer
  * while it is empty (nb == 0); each one signals the other after its
@@ -49,50 +50,50 @@
 #define N 8
 #define NB_ITEMS 20
 
-int tampon[N];
+int buffer[N];
 int in = 0, out = 0;           /* circular indices */
 
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t non_plein = PTHREAD_COND_INITIALIZER;
-pthread_cond_t non_vide  = PTHREAD_COND_INITIALIZER;
+pthread_cond_t not_full = PTHREAD_COND_INITIALIZER;
+pthread_cond_t not_empty  = PTHREAD_COND_INITIALIZER;
 int nb = 0;                    /* occupied slots */
 
-void deposer(int x) {
-    tampon[in] = x;
+void put(int x) {
+    buffer[in] = x;
     in = (in + 1) % N;
 }
 
-int retirer(void) {
-    int x = tampon[out];
+int take(void) {
+    int x = buffer[out];
     out = (out + 1) % N;
     return x;
 }
 
-void *producteur(void *a) {
+void *producer(void *a) {
     (void) a;
     for (int i = 0; i < NB_ITEMS; i++) {
         pthread_mutex_lock(&m);
         while (nb == N) {
-            pthread_cond_wait(&non_plein, &m);
+            pthread_cond_wait(&not_full, &m);
         }
-        deposer(i);
+        put(i);
         nb++;
-        pthread_cond_signal(&non_vide);
+        pthread_cond_signal(&not_empty);
         pthread_mutex_unlock(&m);
     }
     return NULL;
 }
 
-void *consommateur(void *a) {
+void *consumer(void *a) {
     (void) a;
     for (int k = 0; k < NB_ITEMS; k++) {
         pthread_mutex_lock(&m);
         while (nb == 0) {
-            pthread_cond_wait(&non_vide, &m);
+            pthread_cond_wait(&not_empty, &m);
         }
-        int x = retirer();
+        int x = take();
         nb--;
-        pthread_cond_signal(&non_plein);
+        pthread_cond_signal(&not_full);
         pthread_mutex_unlock(&m);
         printf("%d\n", x);     /* outside the critical section */
     }
@@ -103,14 +104,14 @@ int main(void) {
     pthread_t prod, cons;
     int err;
 
-    if ((err = pthread_create(&prod, NULL, producteur, NULL)) != 0 ||
-        (err = pthread_create(&cons, NULL, consommateur, NULL)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+    if ((err = pthread_create(&prod, NULL, producer, NULL)) != 0 ||
+        (err = pthread_create(&cons, NULL, consumer, NULL)) != 0) {
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     if ((err = pthread_join(prod, NULL)) != 0 ||
         (err = pthread_join(cons, NULL)) != 0) {
-        fprintf(stderr, "pthread_join : %s\n", strerror(err));
+        fprintf(stderr, "pthread_join: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
 

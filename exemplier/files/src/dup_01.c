@@ -30,7 +30,7 @@
  *
  * \code{.bash}
  *   $ ./dup_01
- *   Original stdout fd : 1
+ *   Original stdout fd: 1
  *   Duplicate fd       : 3
  *   Written via fd 1: hello from stdout
  *   Written via fd 3: hello from dup
@@ -49,7 +49,7 @@ void handle_fatal_error_and_exit(const char *msg) {
 int main(void) {
     int dup_fd;
 
-    printf("Original stdout fd : %d\n", STDOUT_FILENO);
+    printf("Original stdout fd: %d\n", STDOUT_FILENO);
 
     dup_fd = dup(STDOUT_FILENO);
     if (dup_fd == -1) {

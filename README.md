@@ -35,7 +35,7 @@ Il faut un système de type Unix (Linux, macOS, ou Windows avec WSL), un compila
 | [`exemplier/threads`](exemplier/threads/README.fr.md) | Threads POSIX | Threads |
 | [`exemplier/memory`](exemplier/memory/README.fr.md) | Organisation d'un processus en mémoire, `mmap()`, taille de page | Mémoire virtuelle |
 | [`exemplier/synchronization`](exemplier/synchronization/README.fr.md) | Situations de compétition, mutex, sémaphores, variables de condition, verrous de fichiers | Synchronisation |
-| [`exemplier/sockets`](exemplier/sockets/README.fr.md) | Clients et serveurs TCP et UDP | Sockets |
+| [`exemplier/interprocess/sockets`](exemplier/interprocess/sockets/README.fr.md) | Clients et serveurs TCP et UDP | Sockets |
 | [`exemplier/various`](exemplier/various/README.fr.md) | Autres exemples | -- |
 | [`exemplier-rust`](exemplier-rust/README.fr.md) | Une partie des exemples, réécrits en Rust avec la crate `nix` | -- |
 
@@ -84,7 +84,7 @@ You need a Unix-like system (Linux, macOS, or Windows with WSL), a C compiler an
 | [`exemplier/threads`](exemplier/threads/README.md) | POSIX threads | Threads |
 | [`exemplier/memory`](exemplier/memory/README.md) | Layout of a process in memory, `mmap()`, page size | Virtual memory |
 | [`exemplier/synchronization`](exemplier/synchronization/README.md) | Race conditions, mutexes, semaphores, condition variables, file locks | Synchronization |
-| [`exemplier/sockets`](exemplier/sockets/README.md) | TCP and UDP clients and servers | Sockets |
+| [`exemplier/interprocess/sockets`](exemplier/interprocess/sockets/README.md) | TCP and UDP clients and servers | Sockets |
 | [`exemplier/various`](exemplier/various/README.md) | Other examples | -- |
 | [`exemplier-rust`](exemplier-rust/README.md) | Some of the examples, rewritten in Rust with the `nix` crate | -- |
 

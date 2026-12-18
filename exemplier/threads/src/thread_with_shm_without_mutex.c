@@ -51,7 +51,7 @@ struct {
  */
 static void check(int err, const char *what) {
     if (err != 0) {
-        fprintf(stderr, "%s : %s\n", what, strerror(err));
+        fprintf(stderr, "%s: %s\n", what, strerror(err));
         exit(EXIT_FAILURE);
     }
 }

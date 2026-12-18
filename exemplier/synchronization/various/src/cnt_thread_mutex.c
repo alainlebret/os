@@ -24,9 +24,9 @@
  * @file cnt_thread_mutex.c
  *
  * Running example, correction 2: the shared counter protected by a mutex.
- * Lecture: chapter os-10 "Synchronisation" ("Fil rouge - correction 2 :
- * mutex"), also shown in chapter os-08 "Threads" ("Vers le chapitre
- * Synchronisation").
+ * Course, chapter "Synchronisation", slide "Un mutex protège une section
+ * critique"; also chapter "Threads", slide "Deux incréments sur le même
+ * compteur".
  *
  * The sequence Load, Add, Store of cnt++ becomes indivisible: the result is
  * 200 000 000, but the program is slower since the threads wait for each
@@ -63,12 +63,12 @@ int main(void) {
 
     if ((err = pthread_create(&t1, NULL, count, NULL)) != 0 ||
         (err = pthread_create(&t2, NULL, count, NULL)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     if ((err = pthread_join(t1, NULL)) != 0 ||
         (err = pthread_join(t2, NULL)) != 0) {
-        fprintf(stderr, "pthread_join : %s\n", strerror(err));
+        fprintf(stderr, "pthread_join: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     printf("cnt=%u\n", cnt);

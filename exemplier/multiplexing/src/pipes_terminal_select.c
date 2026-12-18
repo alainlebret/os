@@ -26,11 +26,11 @@
 
 /**
  * @file pipes_terminal_select.c
- * @brief Running example, version 2: reads two pipes and the terminal with
+ * @brief Running example, select() variant: reads two pipes and the terminal with
  * select().
  *
- * Lecture: chapter os-07 "Multiplexage des entrées/sorties"
- * (running example "Version 2 - select()").
+ * Course, chapter "Multiplexage des entrées/sorties", slide
+ * "Surveiller des ensembles avec select()".
  *
  * Two children write 5 messages each into their own pipe (child A every
  * 3 seconds, child B every second). The parent waits for the three sources
@@ -56,7 +56,7 @@
  * \endcode
  */
 
-#define NB 3
+#define SOURCE_COUNT 3
 
 /**
  * @brief Handles a fatal error and exits.
@@ -68,23 +68,23 @@ void handle_fatal_error_and_exit(const char *msg) {
 }
 
 /**
- * @brief Child code: writes 5 messages into the pipe, one every 'delai'
+ * @brief Child code: writes 5 messages into the pipe, one every 'delay'
  * seconds, then terminates.
  */
-void producteur(int tube[2], const char *nom, int delai) {
-    close(tube[0]);          /* child: writer */
+void producer(int pipe_fd[2], const char *name, int delay) {
+    close(pipe_fd[0]);          /* child: writer */
     for (int i = 1; i <= 5; i++) {
-        sleep(delai);
-        dprintf(tube[1], "[%s] message %d\n", nom, i);
+        sleep(delay);
+        dprintf(pipe_fd[1], "[%s] message %d\n", name, i);
     }
-    exit(EXIT_SUCCESS);      /* closes tube[1] */
+    exit(EXIT_SUCCESS);      /* closes pipe_fd[1] */
 }
 
 /**
  * @brief Reads fd once and copies what was read to the standard output.
  * @return 0 on EOF, -1 on error, otherwise the number of bytes read.
  */
-ssize_t copier(int fd) {
+ssize_t copy_once(int fd) {
     char buf[256];
     ssize_t n = read(fd, buf, sizeof buf);
     if (n > 0) {
@@ -99,10 +99,10 @@ ssize_t copier(int fd) {
  * @brief Rebuilds the set of descriptors to watch.
  * @return The highest descriptor of the set (-1 if the set is empty).
  */
-int preparer(fd_set *rfds, const int fds[]) {
+int prepare_set(fd_set *rfds, const int fds[]) {
     int max = -1;
     FD_ZERO(rfds);
-    for (int i = 0; i < NB; i++) {
+    for (int i = 0; i < SOURCE_COUNT; i++) {
         if (fds[i] != -1) {          /* -1: removed */
             FD_SET(fds[i], rfds);
             if (fds[i] > max) {
@@ -114,10 +114,10 @@ int preparer(fd_set *rfds, const int fds[]) {
 }
 
 int main(void) {
-    int tube_a[2], tube_b[2];
+    int pipe_a[2], pipe_b[2];
     pid_t pid;
 
-    if (pipe(tube_a) == -1) {
+    if (pipe(pipe_a) == -1) {
         handle_fatal_error_and_exit("pipe");
     }
     pid = fork();
@@ -125,11 +125,11 @@ int main(void) {
         handle_fatal_error_and_exit("fork");
     }
     if (pid == 0) {
-        producteur(tube_a, "A", 3);   /* does not return */
+        producer(pipe_a, "A", 3);   /* does not return */
     }
-    close(tube_a[1]);                 /* parent: reader */
+    close(pipe_a[1]);                 /* parent: reader */
 
-    if (pipe(tube_b) == -1) {
+    if (pipe(pipe_b) == -1) {
         handle_fatal_error_and_exit("pipe");
     }
     pid = fork();
@@ -137,16 +137,16 @@ int main(void) {
         handle_fatal_error_and_exit("fork");
     }
     if (pid == 0) {
-        producteur(tube_b, "B", 1);
+        producer(pipe_b, "B", 1);
     }
-    close(tube_b[1]);
+    close(pipe_b[1]);
 
-    int fds[NB] = { tube_a[0], tube_b[0], STDIN_FILENO };
-    int ouverts = NB;                 /* sources still open */
+    int fds[SOURCE_COUNT] = { pipe_a[0], pipe_b[0], STDIN_FILENO };
+    int active = SOURCE_COUNT;                 /* sources still open */
 
-    while (ouverts > 0) {
+    while (active > 0) {
         fd_set rfds;
-        int max = preparer(&rfds, fds);   /* at each iteration */
+        int max = prepare_set(&rfds, fds);   /* at each iteration */
         if (select(max + 1, &rfds, NULL, NULL, NULL) == -1) {
             if (errno == EINTR) {
                 continue;             /* signal received: resume */
@@ -154,14 +154,14 @@ int main(void) {
             perror("select");
             break;
         }
-        for (int i = 0; i < NB; i++) {
+        for (int i = 0; i < SOURCE_COUNT; i++) {
             if (fds[i] == -1 || !FD_ISSET(fds[i], &rfds)) {
                 continue;
             }
-            if (copier(fds[i]) <= 0) {    /* EOF or error */
+            if (copy_once(fds[i]) <= 0) {    /* EOF or error */
                 close(fds[i]);
                 fds[i] = -1;              /* removal */
-                ouverts--;
+                active--;
             }
         }
     }

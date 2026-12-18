@@ -11,7 +11,7 @@ Cette section contient des exemples illustrant le multiplexage des entrées-sort
 | `select_01.c`  | Surveille stdin avec un délai d'attente de 5 secondes : renvoie l'entrée en écho ou signale l'expiration du délai si aucune donnée n'arrive | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/select_01.c) |
 | `select_02.c`  | Surveille simultanément deux tubes anonymes : lit les données de l'enfant qui écrit en premier, sans se bloquer sur l'autre | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/select_02.c) |
 | `pipes_terminal_sequential.c` | Exemple fil rouge, version 1 : lit deux tubes et le terminal l'un après l'autre ; un `read()` bloquant retarde les autres sources (cours, chapitre "Multiplexage des entrées/sorties") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/pipes_terminal_sequential.c) |
-| `pipes_terminal_select.c` | Exemple fil rouge, version 2 : lit deux tubes et le terminal avec `select()`, en reconstruisant le `fd_set` à chaque tour et en retirant les sources arrivées à EOF (cours, chapitre "Multiplexage des entrées/sorties") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/pipes_terminal_select.c) |
+| `pipes_terminal_select.c` | Exemple fil rouge, variante `select()` : lit deux tubes et le terminal avec `select()`, en reconstruisant le `fd_set` à chaque tour et en retirant les sources arrivées à EOF (cours, chapitre "Multiplexage des entrées/sorties") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/pipes_terminal_select.c) |
 
 ## poll()
 
@@ -21,4 +21,4 @@ Cette section contient des exemples illustrant le multiplexage des entrées-sort
 |--------------|-------------|------|
 | `poll_01.c`  | Même comportement que `select_01.c`, mais avec `poll()` : comparer les deux API côte à côte | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/poll_01.c) |
 | `poll_02.c`  | Même comportement que `select_02.c`, mais avec `poll()` : montre le tableau `pollfd` stable et l'idiome de retrait par `.fd = -1` | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/poll_02.c) |
-| `pipes_terminal_poll.c` | Exemple fil rouge, version 3 : identique à `pipes_terminal_select.c` avec `poll()` ; traitement de `POLLERR`/`POLLNVAL` et retrait par `.fd = -1` (cours, chapitre "Multiplexage des entrées/sorties") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/pipes_terminal_poll.c) |
+| `pipes_terminal_poll.c` | Exemple fil rouge, version 2 : identique à `pipes_terminal_select.c` avec `poll()` ; traitement de `POLLERR`/`POLLNVAL` et retrait par `.fd = -1` (cours, chapitre "Multiplexage des entrées/sorties") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/multiplexing/src/pipes_terminal_poll.c) |

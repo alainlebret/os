@@ -33,10 +33,11 @@
  * @brief Running example: concurrent TCP echo server on port 5001, one
  * child process per client.
  *
- * Lecture: chapter os-11 "Sockets" ("Fil rouge - serveur concurrent",
- * "Récolter les enfants : SIGCHLD", "SO_REUSEADDR").
+ * Course, chapter "Sockets", slides "Complément -- servir plusieurs
+ * clients avec fork()" and "Complément -- répartir les descripteurs après
+ * fork()".
  *
- * The parent (the "veilleur") only accepts connections; each client is
+ * The parent only accepts connections; each client is
  * served by a child process.
  *
  * Key points:
@@ -51,8 +52,8 @@
  * \code{.bash}
  *   $ ./echo_server_concurrent &
  *   $ nc 127.0.0.1 5001        # several clients at the same time
- *   salut
- *   salut
+ *   hello
+ *   hello
  * \endcode
  */
 
@@ -63,7 +64,7 @@
 /**
  * @brief Displays the error message (perror), then exits.
  */
-void erreur(const char *msg) {
+void fail(const char *msg) {
     perror(msg);
     exit(EXIT_FAILURE);
 }
@@ -72,27 +73,27 @@ void erreur(const char *msg) {
  * @brief Writes the n bytes of buf.
  * @return n, or -1 on error.
  */
-ssize_t ecrire_n(int fd, const char *buf, size_t n) {
-    size_t fait = 0;
-    while (fait < n) {
-        ssize_t r = write(fd, buf + fait, n - fait);
+ssize_t send_all(int fd, const char *buf, size_t n) {
+    size_t done = 0;
+    while (done < n) {
+        ssize_t r = write(fd, buf + done, n - done);
         if (r == -1) {
             return -1;
         }
-        fait += r;
+        done += r;
     }
-    return fait;
+    return done;
 }
 
 /**
  * @brief Sends back to the client everything it sends, until it closes
  * the connection.
  */
-void servir(int com) {
+void serve(int conn) {
     char buf[512];
     ssize_t n;
-    while ((n = read(com, buf, sizeof buf)) > 0) {
-        if (ecrire_n(com, buf, n) == -1) {
+    while ((n = read(conn, buf, sizeof buf)) > 0) {
+        if (send_all(conn, buf, n) == -1) {
             break;             /* client left */
         }
     }
@@ -101,58 +102,58 @@ void servir(int com) {
 /**
  * @brief Creates the listening socket; exits on error.
  */
-int creer_ecoute(uint16_t port) {
-    struct sockaddr_in adr;
-    int oui = 1;
-    int ecoute = socket(AF_INET, SOCK_STREAM, 0);
-    if (ecoute == -1) {
-        erreur("socket");
+int create_listener(uint16_t port) {
+    struct sockaddr_in addr;
+    int enabled = 1;
+    int listener = socket(AF_INET, SOCK_STREAM, 0);
+    if (listener == -1) {
+        fail("socket");
     }
-    if (setsockopt(ecoute, SOL_SOCKET, SO_REUSEADDR,
-                   &oui, sizeof oui) == -1) {
-        erreur("setsockopt");
+    if (setsockopt(listener, SOL_SOCKET, SO_REUSEADDR,
+                   &enabled, sizeof enabled) == -1) {
+        fail("setsockopt");
     }
-    memset(&adr, 0, sizeof adr);
-    adr.sin_family = AF_INET;
-    adr.sin_port = htons(port);
-    adr.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (bind(ecoute, (struct sockaddr *) &adr, sizeof adr) == -1) {
-        erreur("bind");
+    memset(&addr, 0, sizeof addr);
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(port);
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    if (bind(listener, (struct sockaddr *) &addr, sizeof addr) == -1) {
+        fail("bind");
     }
-    if (listen(ecoute, 10) == -1) {
-        erreur("listen");
+    if (listen(listener, 10) == -1) {
+        fail("listen");
     }
-    return ecoute;
+    return listener;
 }
 
 /**
  * @brief SIGCHLD handler: reaps every finished child.
  */
-void sur_sigchld(int sig) {
-    int sauve = errno;         /* waitpid() modifies errno */
+void on_sigchld(int sig) {
+    int saved_errno = errno;   /* waitpid() modifies errno */
     (void) sig;
     while (waitpid(-1, NULL, WNOHANG) > 0) {
         ;                      /* each finished child */
     }
-    errno = sauve;
+    errno = saved_errno;
 }
 
 int main(void) {
     struct sigaction sa;
 
     memset(&sa, 0, sizeof sa);
-    sa.sa_handler = sur_sigchld;
+    sa.sa_handler = on_sigchld;
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = SA_RESTART;      /* restart accept() */
     if (sigaction(SIGCHLD, &sa, NULL) == -1) {
-        erreur("sigaction");
+        fail("sigaction");
     }
     signal(SIGPIPE, SIG_IGN);      /* EPIPE */
 
-    int ecoute = creer_ecoute(PORT);
+    int listener = create_listener(PORT);
     for (;;) {
-        int com = accept(ecoute, NULL, NULL);
-        if (com == -1) {
+        int conn = accept(listener, NULL, NULL);
+        if (conn == -1) {
             if (errno != EINTR) {  /* EINTR: interrupted by SIGCHLD, not an error */
                 perror("accept");
             }
@@ -162,11 +163,11 @@ int main(void) {
         if (pid == -1) {
             perror("fork");
         } else if (pid == 0) {     /* child */
-            close(ecoute);         /* does not accept */
-            servir(com);
-            close(com);
+            close(listener);       /* does not accept */
+            serve(conn);
+            close(conn);
             exit(EXIT_SUCCESS);
         }
-        close(com);                /* parent */
+        close(conn);               /* parent */
     }
 }

@@ -137,7 +137,7 @@ int main(int argc, char *argv[]) {
         perror("Error [write()]");
     }
 
-    printf("Adr etext : %8lX \t\t Adr edata : %8lX \t\t Adr end : %8lX \n",
+    printf("etext address: %8lX \t\t edata address: %8lX \t\t end address: %8lX \n",
            ADDR_ETEXT, ADDR_EDATA, ADDR_END);
 
     printf(" Variable \t\t HEX_ADDR\n ");

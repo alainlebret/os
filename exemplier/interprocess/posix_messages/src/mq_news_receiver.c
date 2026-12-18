@@ -32,7 +32,8 @@
  * @brief Receiver (and creator) of the POSIX message queue "/news".
  *
  * Course "Operating Systems", chapter "Files de messages", slide
- * "Exemple - récepteur (créateur)". To be used with mq_news_sender.c.
+ * "Spouleur -- créer, recevoir, nettoyer" (same roles, with a news queue
+ * instead of print jobs). To be used with mq_news_sender.c.
  *
  * The receiver creates the queue, blocks in mq_receive() while the queue is
  * empty, prints the oldest message of highest priority, then removes the
@@ -47,12 +48,12 @@
  * \endcode
  */
 
-#define NOM "/news"
+#define QUEUE_NAME "/news"
 
 int main(void) {
     struct mq_attr attr;
     unsigned int prio;
-    mqd_t mq = mq_open(NOM, O_CREAT | O_RDONLY, 0600, NULL);
+    mqd_t mq = mq_open(QUEUE_NAME, O_CREAT | O_RDONLY, 0600, NULL);
     if (mq == (mqd_t) -1) {
         perror("mq_open");
         return EXIT_FAILURE;
@@ -60,14 +61,14 @@ int main(void) {
     if (mq_getattr(mq, &attr) == -1) {  /* before malloc */
         perror("mq_getattr");
         mq_close(mq);
-        mq_unlink(NOM);
+        mq_unlink(QUEUE_NAME);
         return EXIT_FAILURE;
     }
     char *buf = malloc(attr.mq_msgsize);
     if (buf == NULL) {
         perror("malloc");
         mq_close(mq);
-        mq_unlink(NOM);
+        mq_unlink(QUEUE_NAME);
         return EXIT_FAILURE;
     }
     ssize_t n = mq_receive(mq, buf, attr.mq_msgsize, &prio);
@@ -77,6 +78,6 @@ int main(void) {
         perror("mq_receive");
     free(buf);
     mq_close(mq);
-    mq_unlink(NOM);      /* creator, exchange over */
+    mq_unlink(QUEUE_NAME);      /* creator, exchange over */
     return n == -1 ? EXIT_FAILURE : EXIT_SUCCESS;
 }

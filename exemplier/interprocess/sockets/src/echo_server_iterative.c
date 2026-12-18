@@ -30,8 +30,9 @@
  * @file echo_server_iterative.c
  * @brief Running example: iterative TCP echo server on port 5001.
  *
- * Lecture: chapter os-11 "Sockets" ("Fil rouge - servir un client",
- * "Fil rouge - socket d'écoute", "Fil rouge - serveur itératif").
+ * Course, chapter "Sockets", slides "Serveur -- créer, associer, écouter",
+ * "Serveur -- accepter un client à la fois" and "Le serveur renvoie chaque
+ * morceau lu".
  *
  * The server sends back to the client everything it receives, until the
  * client closes the connection, then accepts the next client.
@@ -39,11 +40,11 @@
  * Key points:
  *   - listening socket != communication socket;
  *   - TCP is a byte stream: write() may write less than requested, hence
- *     ecrire_n();
+ *     send_all();
  *   - SIGPIPE is ignored: writing to a client that left gives EPIPE;
- *   - SO_REUSEADDR (slide "SO_REUSEADDR") allows restarting the server
+ *   - SO_REUSEADDR allows restarting the server
  *     despite connections in TIME_WAIT;
- *   - limit: while servir() runs, a second client is not served (see
+ *   - limit: while serve() runs, a second client is not served (see
  *     echo_server_concurrent.c).
  * The port can be changed at compile time: -DPORT=5002 (default 5001:
  * on macOS, port 5000 is used by the AirPlay receiver).
@@ -52,8 +53,8 @@
  *   $ ./echo_server_iterative          # terminal 1
  *   client 127.0.0.1:48512
  *   $ nc 127.0.0.1 5001                # terminal 2 (or echo_client)
- *   salut
- *   salut
+ *   hello
+ *   hello
  * \endcode
  */
 
@@ -64,7 +65,7 @@
 /**
  * @brief Displays the error message (perror), then exits.
  */
-void erreur(const char *msg) {
+void fail(const char *msg) {
     perror(msg);
     exit(EXIT_FAILURE);
 }
@@ -73,27 +74,27 @@ void erreur(const char *msg) {
  * @brief Writes the n bytes of buf.
  * @return n, or -1 on error.
  */
-ssize_t ecrire_n(int fd, const char *buf, size_t n) {
-    size_t fait = 0;
-    while (fait < n) {
-        ssize_t r = write(fd, buf + fait, n - fait);
+ssize_t send_all(int fd, const char *buf, size_t n) {
+    size_t done = 0;
+    while (done < n) {
+        ssize_t r = write(fd, buf + done, n - done);
         if (r == -1) {
             return -1;
         }
-        fait += r;
+        done += r;
     }
-    return fait;
+    return done;
 }
 
 /**
  * @brief Sends back to the client everything it sends, until it closes
  * the connection.
  */
-void servir(int com) {
+void serve(int conn) {
     char buf[512];
     ssize_t n;
-    while ((n = read(com, buf, sizeof buf)) > 0) {
-        if (ecrire_n(com, buf, n) == -1) {
+    while ((n = read(conn, buf, sizeof buf)) > 0) {
+        if (send_all(conn, buf, n) == -1) {
             break;             /* client left */
         }
     }
@@ -105,47 +106,47 @@ void servir(int com) {
 /**
  * @brief Creates the listening socket; exits on error.
  */
-int creer_ecoute(uint16_t port) {
-    struct sockaddr_in adr;
-    int oui = 1;
-    int ecoute = socket(AF_INET, SOCK_STREAM, 0);
-    if (ecoute == -1) {
-        erreur("socket");
+int create_listener(uint16_t port) {
+    struct sockaddr_in addr;
+    int enabled = 1;
+    int listener = socket(AF_INET, SOCK_STREAM, 0);
+    if (listener == -1) {
+        fail("socket");
     }
-    if (setsockopt(ecoute, SOL_SOCKET, SO_REUSEADDR,
-                   &oui, sizeof oui) == -1) {
-        erreur("setsockopt");
+    if (setsockopt(listener, SOL_SOCKET, SO_REUSEADDR,
+                   &enabled, sizeof enabled) == -1) {
+        fail("setsockopt");
     }
-    memset(&adr, 0, sizeof adr);
-    adr.sin_family = AF_INET;
-    adr.sin_port = htons(port);
-    adr.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (bind(ecoute, (struct sockaddr *) &adr, sizeof adr) == -1) {
-        erreur("bind");
+    memset(&addr, 0, sizeof addr);
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(port);
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    if (bind(listener, (struct sockaddr *) &addr, sizeof addr) == -1) {
+        fail("bind");
     }
-    if (listen(ecoute, 10) == -1) {
-        erreur("listen");
+    if (listen(listener, 10) == -1) {
+        fail("listen");
     }
-    return ecoute;
+    return listener;
 }
 
 int main(void) {
-    int ecoute = creer_ecoute(PORT);
+    int listener = create_listener(PORT);
     signal(SIGPIPE, SIG_IGN);      /* EPIPE */
     for (;;) {
         struct sockaddr_in cli;
-        socklen_t lg = sizeof cli;
+        socklen_t addr_len = sizeof cli;
         char ip[INET_ADDRSTRLEN];
-        int com = accept(ecoute, (struct sockaddr *) &cli, &lg);
-        if (com == -1) {
+        int conn = accept(listener, (struct sockaddr *) &cli, &addr_len);
+        if (conn == -1) {
             /* As in the slide, the server stops; a real server would go on
                after a transient error such as ECONNABORTED */
-            erreur("accept");
+            fail("accept");
         }
         inet_ntop(AF_INET, &cli.sin_addr, ip, sizeof ip);
         printf("client %s:%d\n", ip, ntohs(cli.sin_port));
         fflush(stdout);
-        servir(com);
-        close(com);
+        serve(conn);
+        close(conn);
     }
 }

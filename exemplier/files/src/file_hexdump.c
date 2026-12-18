@@ -61,7 +61,7 @@ int main(int argc, char *argv[]) {
     }
 
     while ((bytes_read = read(fd, buffer, BUFFER_SIZE)) > 0) {
-        printf("0x%06zx : ", offset);
+        printf("0x%06zx: ", offset);
         for (i = 0; i < bytes_read; ++i) {
             printf("%02x ", buffer[i]);
         }

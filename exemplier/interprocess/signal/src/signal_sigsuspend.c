@@ -26,13 +26,14 @@
  * @brief Waits for SIGUSR1 without race condition using sigsuspend().
  *
  * Course "Operating Systems", chapter "Signaux", slides
- * "Communiquer avec le programme principal", "Erreur classique : tester
- * puis pause()" and "Attendre sans situation de compétition : sigsuspend()".
+ * "Signaler la demande d'arrêt", "Le signal peut arriver avant pause()"
+ * and "Débloquer et attendre en une seule opération".
  *
  * The handler only sets a volatile sig_atomic_t flag. With the naive loop
- * "while (!recu) pause();", a signal arriving between the test and pause()
- * would be lost. Here SIGUSR1 is blocked during the test (it stays pending)
- * and sigsuspend() atomically restores the old mask and waits.
+ * "while (!usr1_received) pause();", a signal arriving between the test
+ * and pause() would be lost. Here SIGUSR1 is blocked during the test (it
+ * stays pending) and sigsuspend() atomically restores the old mask and
+ * waits.
  *
  * \code{.bash}
  *   $ ./signal_sigsuspend &
@@ -42,23 +43,23 @@
  * \endcode
  */
 
-static volatile sig_atomic_t recu = 0;
+static volatile sig_atomic_t usr1_received = 0;
 
 /**
  * @brief Handler of SIGUSR1: only sets the flag (async-signal safe).
  * @param sig Number of the received signal.
  */
-static void gestionnaire(int sig) {
+static void on_sigusr1(int sig) {
     (void) sig;
-    recu = 1;          /* safe operation */
+    usr1_received = 1;          /* safe operation */
 }
 
 int main(void) {
     struct sigaction sa;
-    sigset_t masque, ancien;
+    sigset_t block_mask, saved_mask;
 
     /* Install the handler of SIGUSR1 */
-    sa.sa_handler = gestionnaire;
+    sa.sa_handler = on_sigusr1;
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = 0;
     if (sigaction(SIGUSR1, &sa, NULL) == -1) {
@@ -67,9 +68,9 @@ int main(void) {
     }
 
     /* Block SIGUSR1 before testing the flag */
-    sigemptyset(&masque);
-    sigaddset(&masque, SIGUSR1);
-    if (sigprocmask(SIG_BLOCK, &masque, &ancien) == -1) {
+    sigemptyset(&block_mask);
+    sigaddset(&block_mask, SIGUSR1);
+    if (sigprocmask(SIG_BLOCK, &block_mask, &saved_mask) == -1) {
         perror("sigprocmask");
         return EXIT_FAILURE;
     }
@@ -78,12 +79,12 @@ int main(void) {
            (long) getpid(), (long) getpid());
     fflush(stdout);
 
-    while (!recu) {
-        sigsuspend(&ancien);  /* unblocks and waits, atomically */
+    while (!usr1_received) {
+        sigsuspend(&saved_mask);  /* unblocks and waits, atomically */
     }
 
     /* Restore the previous mask */
-    sigprocmask(SIG_SETMASK, &ancien, NULL);
+    sigprocmask(SIG_SETMASK, &saved_mask, NULL);
 
     printf("SIGUSR1 received, normal flow resumed.\n");
 

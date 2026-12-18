@@ -24,9 +24,9 @@
 #
 
 # A simple script to show variables and their contents
-MESSAGE="Bonjour"
-message="bonjour"
-nom="Jean"
+MESSAGE="Hello"
+message="hello"
+name="Jean"
 PI="3.14159"  # Use . for decimal point
 
 echo "MESSAGE: $MESSAGE"
@@ -34,4 +34,4 @@ echo "message: $message"
 echo "\$MESSAGE: ${MESSAGE}"
 echo "\$message: ${message}"
 
-printf "\nBonjour %s !\nSavez-vous que le nombre PI vaut %s ?\n\n" "$nom" "$PI"
+printf "\nHello %s!\nDid you know that PI is %s?\n\n" "$name" "$PI"

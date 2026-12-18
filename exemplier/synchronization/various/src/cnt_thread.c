@@ -25,8 +25,8 @@
  *
  * Running example, failed synchronization (thread version): two threads
  * increment a shared counter NB_ITERS times each, without protection.
- * Lecture: chapter os-10 "Synchronisation" ("Synchronisation ratée -
- * version thread"), also shown in chapter os-08 "Threads".
+ * Course, chapter "Synchronisation", slide "Rappel -- une mise à jour
+ * perdue" (thread version), also shown in chapter os-08 "Threads".
  *
  * cnt should be 200 000 000, but the result is wrong and changes from one
  * execution to the next: cnt++ is three instructions (Load, Add, Store),
@@ -66,12 +66,12 @@ int main(void) {
 
     if ((err = pthread_create(&t1, NULL, count, NULL)) != 0 ||
         (err = pthread_create(&t2, NULL, count, NULL)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     if ((err = pthread_join(t1, NULL)) != 0 ||
         (err = pthread_join(t2, NULL)) != 0) {
-        fprintf(stderr, "pthread_join : %s\n", strerror(err));
+        fprintf(stderr, "pthread_join: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     printf("cnt=%u\n", cnt);

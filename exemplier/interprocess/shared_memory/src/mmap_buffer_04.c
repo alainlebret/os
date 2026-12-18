@@ -83,11 +83,11 @@ int create_semaphores(int nbr_semaphores) {
 /**
  * Initializes a specific semaphore.
  */
-void initialize_semaphore(int semid, int index, int valeur) {
+void initialize_semaphore(int semid, int index, int value) {
     /* POSIX passes the 4th argument of semctl(SETVAL) as a union semun
        (field val), which the program must define itself on Linux; passing
        an int works on the usual ABIs (Linux, macOS), as here. */
-    if (semctl(semid, index, SETVAL, valeur) < 0) {
+    if (semctl(semid, index, SETVAL, value) < 0) {
         handle_fatal_error("Error when initializing semaphore");
     }
 }
@@ -173,7 +173,7 @@ void consume(int id, int *buffer, int *in, int *out, int semid) {
         V(semid, MUTEX);     /* signal semaphore for buffer access */
         V(semid, BUFFER_SPACE); /* signal semaphore for space available */
 
-        printf("Consumer of ID %d : element %2d == %2d\n", id, i, value);
+        printf("Consumer %d: element %2d == %2d\n", id, i, value);
 
         if ((i + id) % 5 == 0) /* pause somewhere in processing */
             sleep(1);               /* to make output more interesting */

@@ -25,7 +25,7 @@
  * @brief Creates a detached thread using the PTHREAD_CREATE_DETACHED
  * attribute.
  *
- * Lecture: chapter os-08 "Threads" ("Thread détaché - exemple").
+ * Course, chapter "Threads", slide "Joindre ou détacher un thread".
  *
  * Key points:
  *   - the resources of a detached thread are freed automatically when it
@@ -37,12 +37,12 @@
  *
  * \code{.bash}
  *   $ ./thread_detached
- *   Thread détaché >> Bonjour
+ *   Detached thread >> Hello
  * \endcode
  */
 
 void *worker(void *arg) {
-    printf("Thread détaché >> %s\n", (char *) arg);
+    printf("Detached thread >> %s\n", (char *) arg);
     return NULL;
 }
 
@@ -53,9 +53,9 @@ int main(void) {
 
     pthread_attr_init(&attr);
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-    err = pthread_create(&tid, &attr, worker, "Bonjour");
+    err = pthread_create(&tid, &attr, worker, "Hello");
     if (err != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     pthread_attr_destroy(&attr);

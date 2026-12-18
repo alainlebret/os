@@ -29,11 +29,12 @@
  * Condition variable example: a thread measures a temperature every
  * second; another thread sleeps until the temperature leaves the range
  * 16 to 24 °C, then displays an alarm.
- * Lecture: chapter os-10 "Synchronisation" ("Exemple - alarme et
- * température").
+ * Course, chapter "Synchronisation", slides "Variable de condition --
+ * attendre que ready devienne vrai" and "Retester le prédicat dans une
+ * boucle".
  *
  * Key points:
- *   - the predicate (alarme) is protected by the mutex m;
+ *   - the predicate (alarm_raised) is protected by the mutex m;
  *   - pthread_cond_wait() is always called in a while (!predicate) loop
  *     (spurious wakeups);
  *   - the predicate is modified under the mutex, then signalled;
@@ -43,17 +44,17 @@
  *
  * \code{.bash}
  *   $ ./alarm_temperature
- *   Température : 21
- *   Température : 20
+ *   Temperature: 21
+ *   Temperature: 20
  *   ...
- *   Température : 25
- *   ALARME
+ *   Temperature: 25
+ *   ALARM
  * \endcode
  */
 
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t  c = PTHREAD_COND_INITIALIZER;
-int alarme = 0;                /* the predicate */
+int alarm_raised = 0;          /* the predicate */
 
 void *send_alarm(void *unused);
 void *get_temperature(void *unused);
@@ -65,7 +66,7 @@ int main(void) {
     srand(time(NULL));
     if ((err = pthread_create(&t1, NULL, get_temperature, NULL)) != 0 ||
         (err = pthread_create(&t2, NULL, send_alarm, NULL)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     pthread_exit(NULL);        /* the threads go on */
@@ -75,12 +76,12 @@ void *send_alarm(void *unused) {
     (void) unused;
     while (1) {
         pthread_mutex_lock(&m);
-        while (!alarme) {
+        while (!alarm_raised) {
             pthread_cond_wait(&c, &m);
         }
-        alarme = 0;            /* event consumed */
+        alarm_raised = 0;      /* event consumed */
         pthread_mutex_unlock(&m);
-        printf("ALARME\n");
+        printf("ALARM\n");
     }
     return NULL;
 }
@@ -90,10 +91,10 @@ void *get_temperature(void *unused) {
     int t = 20;
     while (1) {
         t += rand() % 3 - 1;   /* -1, 0 or +1 */
-        printf("Température : %d\n", t);
+        printf("Temperature: %d\n", t);
         if (t < 16 || t > 24) {
             pthread_mutex_lock(&m);
-            alarme = 1;        /* predicate true */
+            alarm_raised = 1;  /* predicate true */
             pthread_cond_signal(&c);
             pthread_mutex_unlock(&m);
         }

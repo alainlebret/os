@@ -58,9 +58,9 @@ void set_window_color(gpointer user_data) {
     pipe_fd = thread_data->pipe_fd;
 
     while ((bytes_read = read(pipe_fd, color_name, sizeof(color_name))) > 0) {
-        color_name[bytes_read - 1] = '\0'; /* Termine la chaîne (color_sender envoie déjà le '\0') */
+        color_name[bytes_read - 1] = '\0'; /* end the string (color_sender already sends the '\0') */
 
-        /* Teste si le mot reçu est le mot-clé "FIN" de manière à quitter */
+        /* Quit when the received word is the keyword "FIN" */
         if (strcmp(color_name, "FIN") == 0) {
             break;
         }
@@ -68,14 +68,14 @@ void set_window_color(gpointer user_data) {
         GdkRGBA color;
         gdk_rgba_parse(&color, color_name);
 
-        /* Met à jour la couleur pour le thread principal */
+        /* Update the color for the main thread */
         gdk_threads_enter();
         gtk_widget_override_background_color(window, GTK_STATE_FLAG_NORMAL, &color);
         gtk_widget_queue_draw(window);
         gdk_threads_leave();
     }
 
-    /* Ferme et détruit le tube nommé */
+    /* Close and remove the named pipe */
     close(pipe_fd);
     unlink(COLORPIPE);
 
@@ -99,7 +99,7 @@ int main(int argc, char *argv[]) {
 
     g_signal_connect(G_OBJECT(window), "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
-    /* Crée le tube nommé (EEXIST : il existe déjà, on l'utilise) */
+    /* Create the named pipe (EEXIST: it already exists, use it) */
     if (mkfifo(COLORPIPE, 0600) == -1 && errno != EEXIST) {
         perror("Error creating the pipe");
         exit(EXIT_FAILURE);
@@ -124,8 +124,8 @@ int main(int argc, char *argv[]) {
     gdk_threads_enter();
 
     /* 
-	 * Crée un thread pour la lecture de la couleur depuis le tube. Ceci est
-	 * nécessaire afin de libérer le thread principal de cette tâche.
+	 * Create a thread that reads the color from the pipe, so that the main
+	 * thread is free for GTK.
 	 */
     GThread *pipe_thread = g_thread_new("PipeThread", thread_func, &thread_data);
 

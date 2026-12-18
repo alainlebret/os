@@ -28,10 +28,10 @@
  *
  * Two unrelated programs sharing memory: the creator (see
  * posix_shm_consumer.c for the other one).
- * Lecture: chapter os-09b "Mémoire partagée" ("Deux programmes - le
- * créateur").
+ * Course, chapter "Mémoire partagée", slides "Créateur -- créer,
+ * dimensionner et projeter" and "Créateur -- écrire, annoncer, attendre".
  *
- * The creator creates the segment "/exemple", sizes it, writes a value and
+ * The creator creates the segment "/example", sizes it, writes a value and
  * a message, then waits for the Enter key before freeing the projection
  * and removing the name.
  * Link with \c -lrt under Linux.
@@ -39,13 +39,13 @@
  * \code{.bash}
  *   $ ./posix_shm_creator       # terminal 1: writes, then waits
  *   $ ./posix_shm_consumer      # terminal 2
- *   42 bonjour
+ *   42 hello
  * \endcode
  */
 
-#define NOM "/exemple"
+#define SHM_NAME "/example"
 
-struct shared_data { int valeur; char message[64]; };
+struct shared_data { int value; char message[64]; };
 
 /**
  * Handles a fatal error. It displays a message, then exits.
@@ -56,7 +56,7 @@ void handle_error(const char *message) {
 }
 
 int main(void) {
-    int fd = shm_open(NOM, O_CREAT | O_RDWR, 0600);
+    int fd = shm_open(SHM_NAME, O_CREAT | O_RDWR, 0600);
     if (fd == -1) {
         handle_error("Error [shm_open()]");
     }
@@ -72,14 +72,14 @@ int main(void) {
     }
     close(fd);
 
-    shm->valeur = 42;
-    strcpy(shm->message, "bonjour");
+    shm->value = 42;
+    strcpy(shm->message, "hello");
 
-    printf("Segment %s ready; press Enter to remove it.\n", NOM);
+    printf("Segment %s ready; press Enter to remove it.\n", SHM_NAME);
     getchar();              /* waits for the Enter key */
 
     munmap(shm, sizeof *shm);
-    shm_unlink(NOM);
+    shm_unlink(SHM_NAME);
 
     return EXIT_SUCCESS;
 }

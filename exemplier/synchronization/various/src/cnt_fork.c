@@ -29,8 +29,8 @@
  * Running example, failed synchronization (fork version): two child
  * processes increment a counter placed in a POSIX shared memory segment,
  * NB_ITERS times each, without protection.
- * Lecture: chapter os-10 "Synchronisation" ("Synchronisation ratée -
- * version fork").
+ * Course, chapter "Synchronisation", slide "Rappel -- une mise à jour
+ * perdue" (fork version).
  *
  * Same defect as with threads (cnt_thread.c): cnt should be 200 000 000,
  * but the result is wrong and changes at each execution.

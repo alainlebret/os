@@ -65,9 +65,9 @@ interprocess/shared_memory unix_shm_producer
 interprocess/signal signal_kill_child
 interprocess/unix_messages test_message
 
-sockets resolve_name localhost
-sockets testbind1
-sockets testbind2 localhost
+interprocess/sockets resolve_name localhost
+interprocess/sockets testbind1
+interprocess/sockets testbind2 localhost
 
 multiplexing poll_01
 multiplexing poll_02

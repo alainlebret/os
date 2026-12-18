@@ -24,26 +24,26 @@
  * @file page_size.c
  * @brief Displays the page size using the POSIX function sysconf().
  *
- * Lecture: chapter os-09a "Mémoire virtuelle" ("Connaître la taille des
- * pages").
+ * Course, chapter "Mémoire virtuelle" (a page is the unit of translation
+ * between virtual and physical addresses).
  *
  * POSIX variant of memory_01.c, which uses getpagesize() (removed from
  * POSIX). A portable program never assumes 4096: it asks the system.
  *
  * \code{.bash}
  *   $ ./page_size             # Linux, x86-64
- *   taille de page : 4096 octets
+ *   page size: 4096 bytes
  *   $ ./page_size             # macOS, Apple Silicon
- *   taille de page : 16384 octets
+ *   page size: 16384 bytes
  * \endcode
  */
 
 int main(void) {
-    long taille = sysconf(_SC_PAGESIZE);    /* POSIX */
-    if (taille == -1) {
+    long page_size = sysconf(_SC_PAGESIZE);    /* POSIX */
+    if (page_size == -1) {
         perror("sysconf");
         return EXIT_FAILURE;
     }
-    printf("taille de page : %ld octets\n", taille);
+    printf("page size: %ld bytes\n", page_size);
     return EXIT_SUCCESS;
 }

@@ -55,14 +55,14 @@ int main(void) {
 
     for (i = 0; i < THREADS; i++) {
         if ((err = pthread_create(&tid[i], NULL, doit, NULL)) != 0) {
-            fprintf(stderr, "pthread_create : %s\n", strerror(err));
+            fprintf(stderr, "pthread_create: %s\n", strerror(err));
             exit(EXIT_FAILURE);
         }
     }
 
     for (i = 0; i < THREADS; i++) {
         if ((err = pthread_join(tid[i], NULL)) != 0) {
-            fprintf(stderr, "pthread_join : %s\n", strerror(err));
+            fprintf(stderr, "pthread_join: %s\n", strerror(err));
             exit(EXIT_FAILURE);
         }
     }

@@ -19,7 +19,7 @@ code. *Ce site existe aussi [en français](https://alainlebret.com/os/fr/).*
 | [Memory](../exemplier/memory/README.md) | Process layout, `mmap()`, page size |
 | [Synchronization](../exemplier/synchronization/README.md) | Races, mutexes, semaphores, condition variables, file locks |
 | [Interprocess communication](../exemplier/interprocess/README.md) | Signals, pipes, message queues, shared memory, timers |
-| [Sockets](../exemplier/sockets/README.md) | TCP and UDP clients and servers, iterative and concurrent servers |
+| [Sockets](../exemplier/interprocess/sockets/README.md) | TCP and UDP clients and servers, iterative and concurrent servers |
 | [I/O multiplexing](../exemplier/multiplexing/README.md) | `select()` and `poll()` |
 | [Threads](../exemplier/threads/README.md) | POSIX threads, arguments, shared variables, detached threads |
 | [Various](../exemplier/various/README.md) | Other examples |

@@ -21,7 +21,7 @@ This subsection focuses on the use of semaphores for synchronization in C. Below
 | `unix_semaphore.c`  | Interactive P/V on a System V semaphore; usage: `unix_semaphore key` (run it in two terminals)       | [View](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/semaphores/src/unix_semaphore.c)  |
 | `cnt_thread_semaphore.c` | Running example, correction 1: shared counter protected by an anonymous semaphore (**Linux only**: `sem_init()` is not implemented on macOS) (course, chapter "Synchronisation") | [View](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/semaphores/src/cnt_thread_semaphore.c) |
 | `cnt_fork_named_semaphore.c` | Running example, correction 1, fork version: counter in shared memory protected by a named semaphore (very slow on macOS with the default `NB_ITERS`) (course, chapter "Synchronisation") | [View](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/semaphores/src/cnt_fork_named_semaphore.c) |
-| `prod_cons_3_semaphores.c` | Producer/consumer between two threads with a circular buffer and three semaphores `vides`, `pleins`, `mutex` (**Linux only**: `sem_init()` is not implemented on macOS) (course, chapter "Synchronisation") | [View](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/semaphores/src/prod_cons_3_semaphores.c) |
+| `prod_cons_3_semaphores.c` | Producer/consumer between two threads with a circular buffer and three semaphores `empty`, `full`, `mutex` (**Linux only**: `sem_init()` is not implemented on macOS) (course, chapter "Synchronisation") | [View](https://github.com/alainlebret/os/blob/master/exemplier/synchronization/semaphores/src/prod_cons_3_semaphores.c) |
 
 
 ## Various Examples

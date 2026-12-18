@@ -28,8 +28,9 @@
  * @file udp_echo_server.c
  * @brief Running example: UDP echo receiver on port 5001.
  *
- * Lecture: chapter os-11 "Sockets" ("Fil rouge - récepteur UDP (1/2)"
- * and "(2/2)").
+ * Course, chapter "Sockets", slides "Un écho UDP, du client au serveur",
+ * "Complément -- lire un datagramme avec un tampon borné" and "Complément
+ * -- renvoyer le datagramme reçu".
  *
  * The receiver binds its socket to port 5001, waits for datagrams with
  * recvfrom() and sends each one back to its sender with sendto().
@@ -43,9 +44,9 @@
  *
  * \code{.bash}
  *   $ ./udp_echo_server                 # terminal 1
- *   5 octets de 127.0.0.1
- *   $ ./udp_echo_client 127.0.0.1 salut # terminal 2
- *   écho : salut
+ *   5 bytes from 127.0.0.1
+ *   $ ./udp_echo_client 127.0.0.1 hello # terminal 2
+ *   echo: hello
  * \endcode
  */
 
@@ -56,40 +57,40 @@
 /**
  * @brief Displays the error message (perror), then exits.
  */
-void erreur(const char *msg) {
+void fail(const char *msg) {
     perror(msg);
     exit(EXIT_FAILURE);
 }
 
 int main(void) {
-    struct sockaddr_in adr, cli;
+    struct sockaddr_in addr, cli;
     char buf[1500];
 
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd == -1) {
-        erreur("socket");
+        fail("socket");
     }
-    memset(&adr, 0, sizeof adr);
-    adr.sin_family = AF_INET;
-    adr.sin_port = htons(PORT);
-    adr.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (bind(fd, (struct sockaddr *) &adr, sizeof adr) == -1) {
-        erreur("bind");
+    memset(&addr, 0, sizeof addr);
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(PORT);
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    if (bind(fd, (struct sockaddr *) &addr, sizeof addr) == -1) {
+        fail("bind");
     }
 
     for (;;) {
-        socklen_t lg = sizeof cli;
+        socklen_t addr_len = sizeof cli;
         char ip[INET_ADDRSTRLEN];
         ssize_t n = recvfrom(fd, buf, sizeof buf, 0,
-                             (struct sockaddr *) &cli, &lg);
+                             (struct sockaddr *) &cli, &addr_len);
         if (n == -1) {
-            erreur("recvfrom");
+            fail("recvfrom");
         }
         inet_ntop(AF_INET, &cli.sin_addr, ip, sizeof ip);
-        printf("%zd octets de %s\n", n, ip);
+        printf("%zd bytes from %s\n", n, ip);
         fflush(stdout);
         if (sendto(fd, buf, n, 0,               /* echo */
-                   (struct sockaddr *) &cli, lg) == -1) {
+                   (struct sockaddr *) &cli, addr_len) == -1) {
             perror("sendto");
         }
     }

@@ -27,8 +27,8 @@
  * @file pipe_deadlock.c
  * @brief Deadlock between a parent and its child using two pipes.
  *
- * Course "Operating Systems", chapter "Tubes", slides
- * "Interblocage (deadlock)" and "Interblocage : attente circulaire".
+ * Course "Operating Systems", chapter "Tubes", slide
+ * "Interblocage par attente circulaire".
  *
  * t1 carries data from the parent to the child, t2 from the child to the
  * parent. Each process first waits for the other one (read), and nobody

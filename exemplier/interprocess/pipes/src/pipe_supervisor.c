@@ -32,40 +32,40 @@
 /**
  * @file pipe_supervisor.c
  *
- * @brief Un superviseur : lance une commande dans un processus enfant,
- * capture sa sortie standard par un tube et l'arrête si elle dépasse un délai.
+ * @brief A supervisor: runs a command in a child process, captures its
+ * standard output through a pipe and stops it if it takes too long.
  *
- * Usage : ./bin/pipe_supervisor SECONDES commande [arguments...]
- *         ./bin/pipe_supervisor            (démonstration : trois commandes)
+ * Usage: ./bin/pipe_supervisor SECONDS command [arguments...]
+ *        ./bin/pipe_supervisor            (demonstration: four commands)
  *
- * Points à observer :
- * - l'enfant redirige sa sortie standard vers le tube avec dup2(), puis
- *   ferme les deux extrémités ; le parent ferme l'extrémité d'écriture, sans
- *   quoi il n'obtiendrait jamais la fin de fichier ;
- * - le délai est une échéance sur l'horloge CLOCK_MONOTONIC, que poll()
- *   respecte même si la commande n'écrit rien et ne ferme jamais sa sortie.
- *   Un read() bloquant, même interrompu par alarm(), ne le garantit pas : si
- *   la lecture reprend après EINTR, le parent reste bloqué ;
- * - l'enfant crée son propre groupe de processus (setpgid()) : à l'échéance,
- *   kill(-pid, SIGKILL) tue aussi les processus qu'il a lancés, qui
- *   pourraient garder le tube ouvert ;
- * - la sortie au-delà de la mémoire tampon est lue puis ignorée : un enfant
- *   bavard ne reste pas bloqué sur un tube plein ;
- * - l'état de l'enfant est décodé avec WIFEXITED() et WIFSIGNALED() ;
- *   127 signale, comme dans le shell, une commande introuvable.
+ * Things to observe:
+ * - the child redirects its standard output to the pipe with dup2(), then
+ *   closes both ends; the parent closes the write end, otherwise it would
+ *   never get the end of file;
+ * - the time limit is a deadline on the CLOCK_MONOTONIC clock, which poll()
+ *   respects even if the command writes nothing and never closes its output.
+ *   A blocking read(), even interrupted by alarm(), does not guarantee it:
+ *   if the read starts again after EINTR, the parent stays blocked;
+ * - the child creates its own process group (setpgid()): at the deadline,
+ *   kill(-pid, SIGKILL) also kills the processes it started, which could
+ *   keep the pipe open;
+ * - output beyond the buffer is read and discarded: a talkative child does
+ *   not stay blocked on a full pipe;
+ * - the child's termination status is decoded with WIFEXITED() and
+ *   WIFSIGNALED(); as in the shell, 127 means a command that was not found.
  */
 
 #define BUFFER_SIZE 256
 
-/* Résultat de la supervision d'une commande. */
+/* Result of supervising one command. */
 struct outcome {
-    bool timed_out;          /* arrêtée par le superviseur à l'échéance */
-    int status;              /* état renvoyé par waitpid() */
-    char output[BUFFER_SIZE];/* début de la sortie standard, terminé par '\0' */
-    bool truncated;          /* la sortie dépassait la mémoire tampon */
+    bool timed_out;          /* stopped by the supervisor at the deadline */
+    int status;              /* termination status from waitpid() */
+    char output[BUFFER_SIZE];/* start of the standard output, ends with '\0' */
+    bool truncated;          /* the output did not fit in the buffer */
 };
 
-/* Millisecondes écoulées depuis une origine arbitraire mais fixe. */
+/* Milliseconds elapsed since an arbitrary but fixed origin. */
 static long long now_ms(void)
 {
     struct timespec t;
@@ -73,10 +73,10 @@ static long long now_ms(void)
     return (long long)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 
-/* Lance argv[0] (cherché dans PATH) avec sa sortie standard dans le tube. */
+/* Runs argv[0] (searched in PATH) with its standard output in the pipe. */
 static void run_child(int pipe_fd[2], char *argv[])
 {
-    setpgid(0, 0); /* son propre groupe : voir kill(-pid, ...) dans le parent */
+    setpgid(0, 0); /* its own group: see kill(-pid, ...) in the parent */
     if (dup2(pipe_fd[1], STDOUT_FILENO) == -1) {
         perror("dup2");
         _exit(127);
@@ -84,18 +84,18 @@ static void run_child(int pipe_fd[2], char *argv[])
     close(pipe_fd[0]);
     close(pipe_fd[1]);
     execvp(argv[0], argv);
-    perror(argv[0]); /* execvp() ne revient qu'en cas d'échec */
+    perror(argv[0]); /* execvp() returns only on failure */
     _exit(127);
 }
 
 /*
- * Lit le tube jusqu'à la fin de fichier ou jusqu'à l'échéance. Renvoie 0 à la
- * fin de fichier, 1 si l'échéance est atteinte, -1 en cas d'erreur.
+ * Reads the pipe until the end of file or the deadline. Returns 0 at the end
+ * of file, 1 if the deadline is reached, -1 on error.
  */
 static int read_until(int fd, long long deadline, struct outcome *out)
 {
     size_t used = 0;
-    char scratch[BUFFER_SIZE]; /* reçoit ce qui dépasse la mémoire tampon */
+    char scratch[BUFFER_SIZE]; /* receives what does not fit in the buffer */
 
     for (;;) {
         long long left = deadline - now_ms();
@@ -114,9 +114,9 @@ static int read_until(int fd, long long deadline, struct outcome *out)
             return -1;
         }
         if (ready == 0) {
-            continue; /* délai de poll() écoulé : la boucle constate l'échéance */
+            continue; /* poll() timed out: the loop detects the deadline */
         }
-        /* POLLIN, ou POLLHUP quand l'écrivain a fermé : read() tranche. */
+        /* POLLIN, or POLLHUP when the writer has closed: read() decides. */
         char *dest = scratch;
         size_t room = sizeof scratch;
         if (used + 1 < sizeof out->output) {
@@ -126,7 +126,7 @@ static int read_until(int fd, long long deadline, struct outcome *out)
         ssize_t n = read(fd, dest, room);
         if (n == 0) {
             out->output[used] = '\0';
-            return 0; /* fin de fichier : plus aucun écrivain */
+            return 0; /* end of file: no writer left */
         }
         if (n == -1) {
             if (errno == EINTR) {
@@ -144,7 +144,7 @@ static int read_until(int fd, long long deadline, struct outcome *out)
     }
 }
 
-/* Attend l'enfant ; à l'échéance, tue son groupe. Renvoie 0, ou -1. */
+/* Waits for the child; at the deadline, kills its group. Returns 0 or -1. */
 static int wait_until(pid_t pid, long long deadline, struct outcome *out)
 {
     const struct timespec pause = { .tv_sec = 0, .tv_nsec = 10 * 1000000 };
@@ -163,16 +163,16 @@ static int wait_until(pid_t pid, long long deadline, struct outcome *out)
         }
         if (now_ms() >= deadline) {
             out->timed_out = true;
-            kill(-pid, SIGKILL); /* tout le groupe de l'enfant */
+            kill(-pid, SIGKILL); /* the whole group of the child */
             while (waitpid(pid, &out->status, 0) == -1 && errno == EINTR) {
             }
             return 0;
         }
-        nanosleep(&pause, NULL); /* l'enfant a fermé sa sortie mais vit encore */
+        nanosleep(&pause, NULL); /* output closed, child still running */
     }
 }
 
-/* Supervise argv pendant au plus seconds secondes. Renvoie 0, ou -1. */
+/* Supervises argv for at most seconds seconds. Returns 0 or -1. */
 static int supervise(char *argv[], int seconds, struct outcome *out)
 {
     int pipe_fd[2];
@@ -192,19 +192,19 @@ static int supervise(char *argv[], int seconds, struct outcome *out)
     if (pid == 0) {
         run_child(pipe_fd, argv);
     }
-    setpgid(pid, pid); /* même appel que l'enfant : pas de course */
+    setpgid(pid, pid); /* same call as in the child: no race condition */
     close(pipe_fd[1]);
 
     long long deadline = now_ms() + 1000LL * seconds;
     int r = read_until(pipe_fd[0], deadline, out);
     close(pipe_fd[0]);
     if (r == 0) {
-        return wait_until(pid, deadline, out); /* sortie fermée : attendre la fin */
+        return wait_until(pid, deadline, out); /* output closed: wait */
     }
     /*
-     * Échéance (r == 1) ou erreur (r == -1) avant la fin de fichier : un
-     * processus du groupe garde le tube ouvert, peut-être un petit-enfant alors
-     * que l'enfant a déjà fini. Tuer tout le groupe, puis attendre l'enfant.
+     * Deadline (r == 1) or error (r == -1) before the end of file: a
+     * process of the group keeps the pipe open, maybe a grandchild while the
+     * child has already ended. Kill the whole group, then wait for the child.
      */
     out->timed_out = (r == 1);
     kill(-pid, SIGKILL);
@@ -213,23 +213,23 @@ static int supervise(char *argv[], int seconds, struct outcome *out)
     return r == 1 ? 0 : -1;
 }
 
-/* Affiche le résultat ; renvoie true si la commande a réussi. */
+/* Prints the result; returns true if the command succeeded. */
 static bool report(const char *name, const struct outcome *out)
 {
-    printf("%s : ", name);
+    printf("%s: ", name);
     if (out->timed_out) {
-        printf("arrêtée après le délai");
+        printf("stopped after the time limit");
     } else if (WIFEXITED(out->status)) {
-        printf("code de sortie %d", WEXITSTATUS(out->status));
+        printf("exit code %d", WEXITSTATUS(out->status));
     } else if (WIFSIGNALED(out->status)) {
-        printf("tuée par le signal %d (%s)", WTERMSIG(out->status),
+        printf("killed by signal %d (%s)", WTERMSIG(out->status),
                strsignal(WTERMSIG(out->status)));
     }
     if (out->output[0] != '\0') {
-        size_t len = strcspn(out->output, "\n"); /* la première ligne seulement */
+        size_t len = strcspn(out->output, "\n"); /* first line only */
         bool more = out->truncated
                     || (out->output[len] == '\n' && out->output[len + 1] != '\0');
-        printf(", sortie : \"%.*s\"%s", (int)len, out->output, more ? " (...)" : "");
+        printf(", output: \"%.*s\"%s", (int)len, out->output, more ? " (...)" : "");
     }
     printf("\n");
     return !out->timed_out && WIFEXITED(out->status)
@@ -237,16 +237,16 @@ static bool report(const char *name, const struct outcome *out)
 }
 
 /*
- * Quatre cas, chacun avec le résultat attendu : une réussite, une commande
- * trop longue, un échec, et une commande qui finit en laissant un processus
- * en arrière-plan garder le tube ouvert.
+ * Four cases, each with its expected result: a success, a command that
+ * takes too long, a failure, and a command that ends but leaves a
+ * background process keeping the pipe open.
  */
 static int demo(void)
 {
     char *ok[] = { "sh", "-c", "echo TOKEN=bravo", NULL };
-    char *slow[] = { "sh", "-c", "sleep 30; echo trop tard", NULL };
-    char *fails[] = { "sh", "-c", "echo erreur; exit 3", NULL };
-    char *orphan[] = { "sh", "-c", "echo lancé; sleep 30 &", NULL };
+    char *slow[] = { "sh", "-c", "sleep 30; echo too late", NULL };
+    char *fails[] = { "sh", "-c", "echo error; exit 3", NULL };
+    char *orphan[] = { "sh", "-c", "echo started; sleep 30 &", NULL };
     struct outcome out;
     bool expected = true;
     long long start = now_ms();
@@ -254,27 +254,27 @@ static int demo(void)
     if (supervise(ok, 2, &out) == -1) {
         return EXIT_FAILURE;
     }
-    expected &= report("réussite", &out);
+    expected &= report("success", &out);
 
     if (supervise(slow, 1, &out) == -1) {
         return EXIT_FAILURE;
     }
-    report("lente", &out);
+    report("slow", &out);
     expected &= out.timed_out;
 
     if (supervise(fails, 2, &out) == -1) {
         return EXIT_FAILURE;
     }
-    expected &= !report("échec", &out)
+    expected &= !report("failure", &out)
                 && WIFEXITED(out.status) && WEXITSTATUS(out.status) == 3;
 
     if (supervise(orphan, 1, &out) == -1) {
         return EXIT_FAILURE;
     }
-    report("arrière-plan", &out);
+    report("background", &out);
     expected &= out.timed_out;
 
-    printf("durée totale : %.1f s (deux délais de 1 s)\n",
+    printf("total time: %.1f s (two time limits of 1 s)\n",
            (double)(now_ms() - start) / 1000.0);
     return expected ? EXIT_SUCCESS : EXIT_FAILURE;
 }
@@ -287,7 +287,7 @@ int main(int argc, char *argv[])
     char *end;
     long seconds = strtol(argv[1], &end, 10);
     if (argc < 3 || *end != '\0' || seconds < 1 || seconds > 3600) {
-        fprintf(stderr, "Usage : %s SECONDES commande [arguments...]\n", argv[0]);
+        fprintf(stderr, "Usage: %s SECONDS command [arguments...]\n", argv[0]);
         return EXIT_FAILURE;
     }
     struct outcome out;

@@ -30,8 +30,8 @@
  * Complete example of the lecture: a parent and a child play ping-pong
  * with a counter placed in a shared memory segment, synchronized by two
  * anonymous POSIX semaphores placed in the segment itself.
- * Lecture: chapter os-09b "Mémoire partagée" ("Exemple complet -
- * ping-pong").
+ * Course, chapter "Mémoire partagée", slide "Complément -- attente et
+ * protection des accès".
  *
  * The child displays 0, 2, 4 and the parent 1, 3, 5. The semaphores are
  * initialized with pshared = 1, which requires them to be in shared memory.
@@ -42,19 +42,19 @@
  *
  * \code{.bash}
  *   $ ./posix_shm_ping_pong
- *   enfant : 0
- *   parent : 1
- *   enfant : 2
- *   parent : 3
- *   enfant : 4
- *   parent : 5
+ *   child: 0
+ *   parent: 1
+ *   child: 2
+ *   parent: 3
+ *   child: 4
+ *   parent: 5
  * \endcode
  */
 
-#define NOM "/pingpong"
+#define SHM_NAME "/pingpong"
 #define N   3
 
-typedef struct { sem_t enfant, parent; int val; } shm_t;
+typedef struct { sem_t child, parent; int val; } shm_t;
 
 /**
  * Handles a fatal error. It displays a message, then exits.
@@ -65,7 +65,7 @@ void handle_error(const char *message) {
 }
 
 int main(void) {
-    int fd = shm_open(NOM, O_CREAT | O_RDWR, 0600);
+    int fd = shm_open(SHM_NAME, O_CREAT | O_RDWR, 0600);
     if (fd == -1) {
         handle_error("Error [shm_open()]");
     }
@@ -80,10 +80,10 @@ int main(void) {
     }
     close(fd);
 
-    if (sem_init(&s->enfant, 1, 0) == -1 || sem_init(&s->parent, 1, 0) == -1) {
+    if (sem_init(&s->child, 1, 0) == -1 || sem_init(&s->parent, 1, 0) == -1) {
         perror("Error [sem_init()] (not supported on macOS)"); /* before errno changes */
         munmap(s, sizeof *s);
-        shm_unlink(NOM);
+        shm_unlink(SHM_NAME);
         exit(EXIT_FAILURE);
     }
     s->val = 0;
@@ -94,25 +94,25 @@ int main(void) {
     }
     if (pid == 0) {                    /* child */
         for (int i = 0; i < N; i++) {
-            sem_wait(&s->enfant);
-            printf("enfant : %d\n", s->val++);
+            sem_wait(&s->child);
+            printf("child: %d\n", s->val++);
             fflush(stdout);
             sem_post(&s->parent);
         }
         return EXIT_SUCCESS;
     }
     for (int i = 0; i < N; i++) {      /* parent */
-        sem_post(&s->enfant);
+        sem_post(&s->child);
         sem_wait(&s->parent);
-        printf("parent : %d\n", s->val++);
+        printf("parent: %d\n", s->val++);
         fflush(stdout);
     }
     wait(NULL);
 
-    sem_destroy(&s->enfant);
+    sem_destroy(&s->child);
     sem_destroy(&s->parent);
     munmap(s, sizeof *s);
-    shm_unlink(NOM);
+    shm_unlink(SHM_NAME);
 
     return EXIT_SUCCESS;
 }

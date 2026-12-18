@@ -26,10 +26,11 @@
 
 /**
  * @file posix_timer_tic.c
- * @brief A periodic POSIX timer that prints "tic" (Linux only).
+ * @brief A periodic POSIX timer that prints "tick" (Linux only).
  *
  * Course "Operating Systems", chapter "Signaux", part "Minuteries POSIX",
- * slides "Exemple (1/3)" to "Exemple (3/3)".
+ * slides "Exemple : 1/3 installer le gestionnaire" to
+ * "Exemple : 3/3 armer la minuterie".
  *
  * The timer uses CLOCK_MONOTONIC and notifies the process with SIGRTMIN.
  * The default action of SIGRTMIN terminates the process: a handler is
@@ -41,8 +42,8 @@
  *
  * \code{.bash}
  *   $ ./posix_timer_tic
- *   tic
- *   tic
+ *   tick
+ *   tick
  *   ^C
  * \endcode
  */
@@ -51,9 +52,9 @@
  * @brief Handler of SIGRTMIN: write() is async-signal safe, printf() is not.
  * @param sig Number of the received signal.
  */
-static void gestionnaire(int sig) {
+static void handler(int sig) {
     (void) sig;
-    const char msg[] = "tic\n";
+    const char msg[] = "tick\n";
     int saved_errno = errno; /* write() may change errno: restore it for main() */
     write(STDOUT_FILENO, msg, sizeof(msg) - 1);
     errno = saved_errno;
@@ -66,7 +67,7 @@ int main(void) {
     timer_t timerid;
 
     /* (1/3) Install the handler */
-    sa.sa_handler = gestionnaire;
+    sa.sa_handler = handler;
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = 0;
     if (sigaction(SIGRTMIN, &sa, NULL) == -1) {

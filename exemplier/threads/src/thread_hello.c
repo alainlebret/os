@@ -24,7 +24,7 @@
  * @file thread_hello.c
  * @brief First Pthread program: creates one thread and waits for it.
  *
- * Lecture: chapter os-08 "Threads" ("Premier programme").
+ * Course, chapter "Threads", slide "Créer un thread avec pthread_create()".
  *
  * The main thread creates a secondary thread, displays both identifiers,
  * then waits for the secondary thread with pthread_join().
@@ -40,15 +40,15 @@
  * \code{.bash}
  *   $ gcc -Wall -pthread -o thread_hello thread_hello.c
  *   $ ./thread_hello
- *   principal : 140245863241536
- *   secondaire : 140245854848768
- *   Bonjour de la part de 140245854848768
+ *   main: 140245863241536
+ *   secondary: 140245854848768
+ *   Hello from 140245854848768
  * \endcode
  */
 
-void *todo(void *arg) {
+void *say_hello(void *arg) {
     (void) arg;
-    printf("Bonjour de la part de %lu\n",
+    printf("Hello from %lu\n",
            (unsigned long) pthread_self());
     return NULL;              /* = pthread_exit(NULL) */
 }
@@ -57,12 +57,12 @@ int main(void) {
     pthread_t tid1;
     int err;
 
-    err = pthread_create(&tid1, NULL, todo, NULL);
+    err = pthread_create(&tid1, NULL, say_hello, NULL);
     if (err != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
-    printf("principal : %lu\nsecondaire : %lu\n",
+    printf("main: %lu\nsecondary: %lu\n",
            (unsigned long) pthread_self(),
            (unsigned long) tid1);
     pthread_join(tid1, NULL);

@@ -29,18 +29,19 @@
  * /tmp/test_lock. If the file is already locked by another process, it waits
  * one second and retries until it can acquire the lock. Once locked, it holds
  * the lock for 3 seconds (simulated work) before unlocking and exiting.
- * Same program as the slides "lockf() - exemple" and "lockf() - exécution".
+ * Course, chapter "Synchronisation", slide "Complément -- coordonner les
+ * accès à un fichier".
  *
  * \code{.bash}
  *   $ touch /tmp/test_lock
  *   $ ./lock_file & ./lock_file
- *   19357 : verrouillé
- *   19358 : déjà verrouillé
- *   19358 : déjà verrouillé
- *   19358 : déjà verrouillé
- *   19357 : déverrouillé
- *   19358 : verrouillé
- *   19358 : déverrouillé
+ *   19357: locked
+ *   19358: already locked
+ *   19358: already locked
+ *   19358: already locked
+ *   19357: unlocked
+ *   19358: locked
+ *   19358: unlocked
  * \endcode
  */
 
@@ -67,19 +68,19 @@ int main(void) {
     while (1) {
         if (lockf(fd, F_TLOCK, 0) == -1) {
             if (errno == EACCES || errno == EAGAIN) {
-                printf("%ld : déjà verrouillé\n", (long) pid);
+                printf("%ld: already locked\n", (long) pid);
                 sleep(1);
             } else {
                 handle_fatal_error("Error locking file");
             }
         } else {
-            printf("%ld : verrouillé\n", (long) pid);
+            printf("%ld: locked\n", (long) pid);
             sleep(3);   /* simulated work, lock held */
 
             if (lockf(fd, F_ULOCK, 0) == -1) {
                 handle_fatal_error("Error unlocking file");
             }
-            printf("%ld : déverrouillé\n", (long) pid);
+            printf("%ld: unlocked\n", (long) pid);
             break;  /* Exit after unlocking the file */
         }
     }

@@ -26,19 +26,19 @@
 # A script that says hello using the echo command and different string delimiters
 
 # Double quotes allow variable expansion and command substitution
-echo "Bonjour à vous !"
+echo "Hello to you!"
 
 # Separate strings are concatenated with a space in between
-echo "Bonjour" "à" "vous" "!"
+echo "Hello" "to" "you!"
 
 # Single quotes prevent variable expansion and command substitution
-echo 'Bonjour à vous !'
+echo 'Hello to you!'
 
 # Without quotes, the string is subject to word splitting and globbing
-echo Bonjour à vous !
+echo Hello to you!
 
 # Escaped double quotes are treated as part of the string
-echo \"Bonjour à vous !\"
+echo \"Hello to you!\"
 
 # Escaped single quotes are treated as part of the string
-echo \'Bonjour à vous !\'
+echo \'Hello to you!\'

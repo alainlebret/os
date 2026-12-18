@@ -30,8 +30,8 @@
  * @brief Modifies a file in place through a shared projection
  * (MAP_SHARED): converts it to upper case.
  *
- * Lecture: chapter os-09a "Mémoire virtuelle" ("Exemple - modifier un
- * fichier en place").
+ * Course, chapter "Mémoire virtuelle", slide "Le mode d'ouverture et les
+ * droits de la projection".
  *
  * Key points:
  *   - the file is opened in O_RDWR: with MAP_SHARED, PROT_WRITE requires
@@ -49,15 +49,15 @@
  */
 
 int main(int argc, char *argv[]) {
-    const char *nom = (argc > 1) ? argv[1] : "notes.txt";
+    const char *filename = (argc > 1) ? argv[1] : "notes.txt";
 
-    int fd = open(nom, O_RDWR);
+    int fd = open(filename, O_RDWR);
     if (fd == -1) { perror("open"); exit(EXIT_FAILURE); }
 
     struct stat st;
     if (fstat(fd, &st) == -1) { perror("fstat"); exit(EXIT_FAILURE); }
     if (st.st_size == 0) {
-        fprintf(stderr, "%s : fichier vide\n", nom);
+        fprintf(stderr, "%s: empty file\n", filename);
         exit(EXIT_FAILURE);
     }
 

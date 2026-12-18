@@ -29,8 +29,8 @@
  *
  * Example 2 of the lecture: a parent and a child sharing an array of 25
  * integers; the child writes, the parent waits for it, then reads.
- * Lecture: chapter os-09b "Mémoire partagée" ("Exemple 2 - un parent et
- * un enfant").
+ * Course, chapter "Mémoire partagée": a parent and a child share one
+ * object.
  *
  * The projection is made before fork(): the child inherits it and uses the
  * same physical frames. wait() guarantees that the parent reads after the
@@ -45,7 +45,7 @@
  */
 
 #define N      25           /* 25 integers: 100 bytes */
-#define TAILLE (N * sizeof(int))
+#define SIZE (N * sizeof(int))
 
 /**
  * Handles a fatal error. It displays a message, then exits.
@@ -56,16 +56,16 @@ void handle_error(const char *message) {
 }
 
 int main(void) {
-    int fd = shm_open("/exemple", O_CREAT | O_RDWR, 0644);
+    int fd = shm_open("/example", O_CREAT | O_RDWR, 0644);
     if (fd == -1) {
         handle_error("Error [shm_open()]");
     }
-    if (ftruncate(fd, TAILLE) == -1) {
+    if (ftruncate(fd, SIZE) == -1) {
         handle_error("Error [ftruncate()]");
     }
-    int *tab = mmap(NULL, TAILLE, PROT_READ | PROT_WRITE,
+    int *values = mmap(NULL, SIZE, PROT_READ | PROT_WRITE,
                     MAP_SHARED, fd, 0);
-    if (tab == MAP_FAILED) {
+    if (values == MAP_FAILED) {
         handle_error("Error [mmap()]");
     }
     close(fd);
@@ -78,20 +78,20 @@ int main(void) {
     }
     if (pid == 0) {                   /* child: writes */
         for (int i = 0; i < N; i++) {
-            tab[i] = rand() % 10;
+            values[i] = rand() % 10;
         }
-        munmap(tab, TAILLE);
+        munmap(values, SIZE);
         return EXIT_SUCCESS;
     }
 
     wait(NULL);                       /* parent: waits */
     for (int i = 0; i < N; i++) {
-        printf("%d ", tab[i]);
+        printf("%d ", values[i]);
     }
     printf("\n");
 
-    munmap(tab, TAILLE);
-    shm_unlink("/exemple");
+    munmap(values, SIZE);
+    shm_unlink("/example");
 
     return EXIT_SUCCESS;
 }

@@ -63,7 +63,7 @@ int main(void) {
             exit(EXIT_FAILURE);
         }
 
-        /* Attente du thread */
+        /* Wait for the thread */
         action = pthread_join(tid, NULL);
         if (action != OK) {
             fprintf(stderr, "pthread_join: %s\n", strerror(action));

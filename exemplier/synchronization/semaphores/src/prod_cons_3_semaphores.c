@@ -26,12 +26,13 @@
  *
  * Producer / consumer with a circular buffer of N slots and three anonymous
  * POSIX semaphores, between two threads.
- * Lecture: chapter os-10 "Synchronisation" ("Le tampon circulaire",
- * "Solution à trois sémaphores", "Producteur et consommateur").
+ * Course, chapter "Synchronisation", slides "Un tampon de trois cases" and
+ * "Réserver une case, puis prendre le mutex" (there, the mutex is a
+ * pthread mutex).
  *
- *   - vides (N): free slots, blocks the producer when the buffer is full;
- *   - pleins (0): occupied slots, blocks the consumer when it is empty;
- *   - mutex (1): protects tampon, in and out.
+ *   - empty (N): free slots, blocks the producer when the buffer is full;
+ *   - full (0): occupied slots, blocks the consumer when it is empty;
+ *   - mutex (1): protects buffer, in and out.
  * Each thread takes a token "at home" and gives one back "at the other's".
  * The order of the P operations matters: counting semaphore first, then
  * mutex (the reverse leads to a deadlock when the buffer is full).
@@ -56,41 +57,41 @@
 #define N 8
 #define NB_ITEMS 20
 
-int tampon[N];
+int buffer[N];
 int in = 0, out = 0;           /* circular indices */
-sem_t vides, pleins, mutex;
+sem_t empty, full, mutex;
 
-void deposer(int x) {
-    tampon[in] = x;
+void put(int x) {
+    buffer[in] = x;
     in = (in + 1) % N;
 }
 
-int retirer(void) {
-    int x = tampon[out];
+int take(void) {
+    int x = buffer[out];
     out = (out + 1) % N;
     return x;
 }
 
-void *producteur(void *a) {
+void *producer(void *a) {
     (void) a;
     for (int i = 0; i < NB_ITEMS; i++) {
-        sem_wait(&vides);
+        sem_wait(&empty);
         sem_wait(&mutex);
-        deposer(i);
+        put(i);
         sem_post(&mutex);
-        sem_post(&pleins);
+        sem_post(&full);
     }
     return NULL;
 }
 
-void *consommateur(void *a) {
+void *consumer(void *a) {
     (void) a;
     for (int k = 0; k < NB_ITEMS; k++) {
-        sem_wait(&pleins);
+        sem_wait(&full);
         sem_wait(&mutex);
-        int x = retirer();
+        int x = take();
         sem_post(&mutex);
-        sem_post(&vides);
+        sem_post(&empty);
         printf("%d\n", x);     /* outside the critical section */
     }
     return NULL;
@@ -100,25 +101,25 @@ int main(void) {
     pthread_t prod, cons;
     int err;
 
-    if (sem_init(&vides, 0, N) == -1 ||      /* free slots */
-        sem_init(&pleins, 0, 0) == -1 ||     /* occupied slots */
+    if (sem_init(&empty, 0, N) == -1 ||      /* free slots */
+        sem_init(&full, 0, 0) == -1 ||       /* occupied slots */
         sem_init(&mutex, 0, 1) == -1) {      /* access to the buffer */
         perror("sem_init (not supported on macOS)");
         exit(EXIT_FAILURE);
     }
-    if ((err = pthread_create(&prod, NULL, producteur, NULL)) != 0 ||
-        (err = pthread_create(&cons, NULL, consommateur, NULL)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+    if ((err = pthread_create(&prod, NULL, producer, NULL)) != 0 ||
+        (err = pthread_create(&cons, NULL, consumer, NULL)) != 0) {
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     if ((err = pthread_join(prod, NULL)) != 0 ||
         (err = pthread_join(cons, NULL)) != 0) {
-        fprintf(stderr, "pthread_join : %s\n", strerror(err));
+        fprintf(stderr, "pthread_join: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
 
-    sem_destroy(&vides);
-    sem_destroy(&pleins);
+    sem_destroy(&empty);
+    sem_destroy(&full);
     sem_destroy(&mutex);
 
     return EXIT_SUCCESS;

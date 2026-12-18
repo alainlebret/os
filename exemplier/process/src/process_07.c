@@ -36,7 +36,8 @@
  * SIGTERM to the whole group with kill(-pgid, SIGTERM) (killpg(pgid, SIGTERM)
  * does the same, but is an XSI extension).
  *
- * Course "Operating Systems", chapter "Signaux", slide "Groupes de processus".
+ * Course "Operating Systems", chapter "Signaux", slide
+ * "Envoyer un signal à un processus ou à un groupe".
  */
 
 /**

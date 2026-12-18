@@ -27,8 +27,8 @@
  * @brief Running example, version 1: reads two pipes and the terminal one
  * after the other (sequential reading, no multiplexing).
  *
- * Lecture: chapter os-07 "Multiplexage des entrées/sorties"
- * (running example "Version 1 - lecture séquentielle").
+ * Course, chapter "Multiplexage des entrées/sorties", slide
+ * "Version 1 -- lecture séquentielle".
  *
  * Two children write 5 messages each into their own pipe (child A every
  * 3 seconds, child B every second). The parent copies each source in turn
@@ -60,23 +60,23 @@ void handle_fatal_error_and_exit(const char *msg) {
 }
 
 /**
- * @brief Child code: writes 5 messages into the pipe, one every 'delai'
+ * @brief Child code: writes 5 messages into the pipe, one every 'delay'
  * seconds, then terminates.
  */
-void producteur(int tube[2], const char *nom, int delai) {
-    close(tube[0]);          /* child: writer */
+void producer(int pipe_fd[2], const char *name, int delay) {
+    close(pipe_fd[0]);          /* child: writer */
     for (int i = 1; i <= 5; i++) {
-        sleep(delai);
-        dprintf(tube[1], "[%s] message %d\n", nom, i);
+        sleep(delay);
+        dprintf(pipe_fd[1], "[%s] message %d\n", name, i);
     }
-    exit(EXIT_SUCCESS);      /* closes tube[1] */
+    exit(EXIT_SUCCESS);      /* closes pipe_fd[1] */
 }
 
 /**
  * @brief Reads fd once and copies what was read to the standard output.
  * @return 0 on EOF, -1 on error, otherwise the number of bytes read.
  */
-ssize_t copier(int fd) {
+ssize_t copy_once(int fd) {
     char buf[256];
     ssize_t n = read(fd, buf, sizeof buf);
     if (n > 0) {
@@ -88,12 +88,12 @@ ssize_t copier(int fd) {
 }
 
 int main(void) {
-    int tube_a[2], tube_b[2];
+    int pipe_a[2], pipe_b[2];
     pid_t pid;
 
     /* Each pipe is created just before its fork(): B does not inherit
        the writer of A */
-    if (pipe(tube_a) == -1) {
+    if (pipe(pipe_a) == -1) {
         handle_fatal_error_and_exit("pipe");
     }
     pid = fork();
@@ -101,11 +101,11 @@ int main(void) {
         handle_fatal_error_and_exit("fork");
     }
     if (pid == 0) {
-        producteur(tube_a, "A", 3);   /* does not return */
+        producer(pipe_a, "A", 3);   /* does not return */
     }
-    close(tube_a[1]);                 /* parent: reader */
+    close(pipe_a[1]);                 /* parent: reader */
 
-    if (pipe(tube_b) == -1) {
+    if (pipe(pipe_b) == -1) {
         handle_fatal_error_and_exit("pipe");
     }
     pid = fork();
@@ -113,21 +113,21 @@ int main(void) {
         handle_fatal_error_and_exit("fork");
     }
     if (pid == 0) {
-        producteur(tube_b, "B", 1);
+        producer(pipe_b, "B", 1);
     }
-    close(tube_b[1]);
+    close(pipe_b[1]);
 
     for (;;) {                        /* each in turn */
-        ssize_t a = copier(tube_a[0]);    /* blocks up to 3 s */
-        ssize_t b = copier(tube_b[0]);    /* B waits for its turn */
-        ssize_t t = copier(STDIN_FILENO); /* blocks until Enter */
+        ssize_t a = copy_once(pipe_a[0]);    /* blocks up to 3 s */
+        ssize_t b = copy_once(pipe_b[0]);    /* B waits for its turn */
+        ssize_t t = copy_once(STDIN_FILENO); /* blocks until Enter */
         if (a <= 0 && b <= 0 && t <= 0) {
             break;                    /* all three sources are closed */
         }
     }
 
-    close(tube_a[0]);
-    close(tube_b[0]);
+    close(pipe_a[0]);
+    close(pipe_b[0]);
     wait(NULL);
     wait(NULL);
 

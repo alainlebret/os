@@ -26,7 +26,7 @@
  */
 static void check(int err, const char *what) {
     if (err != 0) {
-        fprintf(stderr, "%s : %s\n", what, strerror(err));
+        fprintf(stderr, "%s: %s\n", what, strerror(err));
         exit(EXIT_FAILURE);
     }
 }
@@ -36,8 +36,8 @@ static void check(int err, const char *what) {
  * @brief Pitfall: passing the address of a loop variable to several
  * threads, and its correction.
  *
- * Lecture: chapter os-08 "Threads" ("Exercice 1 - qu'affiche ce
- * programme ?" and its correction).
+ * Course, chapter "Threads", slide "Exercice -- quelle adresse reçoit
+ * chaque thread ?".
  *
  * Version 1 (wrong): the four threads receive the same address, that of i,
  * and each one reads i when it runs, while main() modifies it. The values
@@ -49,12 +49,12 @@ static void check(int err, const char *what) {
  *
  * \code{.bash}
  *   $ ./thread_arg_pitfall
- *   version 1 (FAUX) : &i partagé
+ *   version 1 (WRONG): &i shared
  *   thread 2
  *   thread 2
  *   thread 4
  *   thread 0
- *   version 2 : un argument par thread
+ *   version 2: one argument per thread
  *   thread 0
  *   thread 1
  *   thread 3
@@ -71,7 +71,7 @@ int main(void) {
     pthread_t t[4];
     int i;
 
-    printf("version 1 (FAUX) : &i partagé\n");
+    printf("version 1 (WRONG): &i shared\n");
     for (i = 0; i < 4; i++) {
         check(pthread_create(&t[i], NULL, f, &i), "pthread_create");        /* WRONG */
     }
@@ -79,7 +79,7 @@ int main(void) {
         check(pthread_join(t[i], NULL), "pthread_join");
     }
 
-    printf("version 2 : un argument par thread\n");
+    printf("version 2: one argument per thread\n");
     int ids[4];                  /* one argument per thread */
     for (int k = 0; k < 4; k++) {
         ids[k] = k;

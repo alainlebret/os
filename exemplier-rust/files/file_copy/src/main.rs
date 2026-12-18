@@ -27,7 +27,7 @@ use std::process::exit;
 const SIZE: usize = 80;
 
 /// Writes the whole buffer: write() may write fewer bytes than asked (partial
-/// write), so it is called again on the rest (`ecrire_n()` in the C course).
+/// write), so it is called again on the rest (`send_all()` in the C examples).
 fn write_all(fd: BorrowedFd, mut buffer: &[u8]) -> nix::Result<()> {
     while !buffer.is_empty() {
         let written = write(fd, buffer)?;

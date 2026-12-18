@@ -53,8 +53,8 @@ This sub-section contains examples related to the use of shared memory for inter
 | `unix_shm_consumer.c`  | Consumer using an IPC/System V shared memory                                  | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/unix_shm_consumer.c)  |
 | `unix_shm_producer.c`  | Producer using an IPC/System V shared memory                                  | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/unix_shm_producer.c)  |
 | `posix_shm_spacebattle.c` | Example 1: creates, sizes, projects and frees a POSIX shared memory segment (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_spacebattle.c) |
-| `posix_shm_creator.c` | Creator of the segment `/exemple`: writes a value and a message, waits for Enter, then removes it (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_creator.c) |
-| `posix_shm_consumer.c` | Consumer reading the existing segment `/exemple` read-only (checks its size first) (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_consumer.c) |
+| `posix_shm_creator.c` | Creator of the segment `/example`: writes a value and a message, waits for Enter, then removes it (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_creator.c) |
+| `posix_shm_consumer.c` | Consumer reading the existing segment `/example` read-only (checks its size first) (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_consumer.c) |
 | `posix_shm_fork_wait.c` | Example 2: the child writes 25 integers into the segment, the parent waits for it, then reads (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_fork_wait.c) |
 | `posix_shm_two_pages.c` | Example 3: segment of two pages projected twice (offset from `sysconf(_SC_PAGESIZE)`), exchange between parent and child (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_two_pages.c) |
 | `posix_shm_ping_pong.c` | Parent/child ping-pong synchronized by two anonymous semaphores placed in the segment (**Linux only**: `sem_init()` is not implemented on macOS) (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_ping_pong.c) |
@@ -89,7 +89,11 @@ This sub-section contains examples related to timer handling for interprocess co
 |----------------|----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
 | `linux_clock.c`  | Handles POSIX timer to create a clock (Linux only: `timer_create()`, `SIGRTMIN`; see [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_03.c))                 | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/linux_clock.c)  |
 | `macosx_clock.c`  | Handles timer to create a clock (see [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_03.c))                                                | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/macosx_clock.c)  |
-| `posix_timer_tic.c`  | POSIX timer on `CLOCK_MONOTONIC` notifying SIGRTMIN: prints `tic` after 1.02 s, then every 500 ms (Linux) (course, chapter "Signaux", part "Minuteries POSIX") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/posix_timer_tic.c)  |
+| `posix_timer_tic.c`  | POSIX timer on `CLOCK_MONOTONIC` notifying SIGRTMIN: prints `tick` after 1.02 s, then every 500 ms (Linux) (course, chapter "Signaux", part "Minuteries POSIX") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/posix_timer_tic.c)  |
+
+# Sockets
+
+The TCP and UDP examples have their own page: [sockets](sockets/README.md).
 
 # IPC/System V Messages
 

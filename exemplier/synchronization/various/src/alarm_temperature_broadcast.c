@@ -28,42 +28,41 @@
  *
  * Variant of alarm_temperature.c with two alarm threads, both woken up by
  * pthread_cond_broadcast().
- * Lecture: chapter os-10 "Synchronisation" ("Plusieurs threads en
- * attente : broadcast" and, in the appendices, "Broadcast - un prédicat
- * par thread").
+ * Course, chapter "Synchronisation", slide "Jeton disponible ou état à
+ * revérifier ?".
  *
- * With the predicate alarme = 0 of alarm_temperature.c, the first thread
+ * With the predicate alarm_raised = 0 of alarm_temperature.c, the first thread
  * woken up would consume the event and the other would go back to sleep.
- * Here the shared predicate is a counter of alarms (nb_alarmes), and each
- * thread remembers in a private variable (vues) the last value it saw:
+ * Here the shared predicate is a counter of alarms (alarm_count), and each
+ * thread remembers in a private variable (seen) the last value it saw:
  * both threads are informed of each alarm.
  * Ctrl-C to stop.
  *
  * \code{.bash}
  *   $ ./alarm_temperature_broadcast
- *   Température : 21
+ *   Temperature: 21
  *   ...
- *   Température : 15
- *   ALARME (thread 2)
- *   ALARME (thread 3)
+ *   Temperature: 15
+ *   ALARM (thread 2)
+ *   ALARM (thread 3)
  * \endcode
  */
 
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t  c = PTHREAD_COND_INITIALIZER;
-int nb_alarmes = 0;            /* shared */
+int alarm_count = 0;           /* shared */
 
 void *send_alarm(void *arg) {
     long num = (long) arg;
-    int vues = 0;              /* private */
+    int seen = 0;              /* private */
     while (1) {
         pthread_mutex_lock(&m);
-        while (nb_alarmes == vues) {
+        while (alarm_count == seen) {
             pthread_cond_wait(&c, &m);
         }
-        vues = nb_alarmes;
+        seen = alarm_count;
         pthread_mutex_unlock(&m);
-        printf("ALARME (thread %ld)\n", num);
+        printf("ALARM (thread %ld)\n", num);
     }
     return NULL;
 }
@@ -73,10 +72,10 @@ void *get_temperature(void *unused) {
     int t = 20;
     while (1) {
         t += rand() % 3 - 1;   /* -1, 0 or +1 */
-        printf("Température : %d\n", t);
+        printf("Temperature: %d\n", t);
         if (t < 16 || t > 24) {
             pthread_mutex_lock(&m);
-            nb_alarmes++;      /* new event */
+            alarm_count++;     /* new event */
             pthread_cond_broadcast(&c);
             pthread_mutex_unlock(&m);
         }
@@ -93,7 +92,7 @@ int main(void) {
     if ((err = pthread_create(&t1, NULL, get_temperature, NULL)) != 0 ||
         (err = pthread_create(&t2, NULL, send_alarm, (void *) 2L)) != 0 ||
         (err = pthread_create(&t3, NULL, send_alarm, (void *) 3L)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     pthread_exit(NULL);        /* the threads go on */

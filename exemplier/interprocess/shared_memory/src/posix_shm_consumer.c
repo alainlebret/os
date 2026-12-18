@@ -28,10 +28,10 @@
  *
  * Two unrelated programs sharing memory: the consumer (see
  * posix_shm_creator.c for the other one).
- * Lecture: chapter os-09b "Mémoire partagée" ("Deux programmes - le
- * consommateur").
+ * Course, chapter "Mémoire partagée", slides "Lecteur -- ouvrir et
+ * contrôler la taille" and "Lecteur -- projeter, lire et retirer la zone".
  *
- * The consumer opens the existing segment "/exemple" read-only (neither
+ * The consumer opens the existing segment "/example" read-only (neither
  * O_CREAT nor ftruncate()) and displays its contents.
  * As suggested in the correction of exercise 1, it checks the size of the
  * segment first: reading a segment of 0 byte would raise SIGBUS.
@@ -40,17 +40,17 @@
  * \code{.bash}
  *   $ ./posix_shm_creator       # terminal 1: writes, then waits
  *   $ ./posix_shm_consumer      # terminal 2
- *   42 bonjour
+ *   42 hello
  * \endcode
  */
 
-#define NOM "/exemple"
+#define SHM_NAME "/example"
 
-struct shared_data { int valeur; char message[64]; };
+struct shared_data { int value; char message[64]; };
 
 int main(void) {
     /* neither O_CREAT, nor ftruncate() */
-    int fd = shm_open(NOM, O_RDONLY, 0);
+    int fd = shm_open(SHM_NAME, O_RDONLY, 0);
     if (fd == -1) {
         perror("shm_open");
         return EXIT_FAILURE;
@@ -62,7 +62,7 @@ int main(void) {
         return EXIT_FAILURE;
     }
     if (st.st_size < (off_t) sizeof(struct shared_data)) {
-        fprintf(stderr, "segment pas encore prêt\n");
+        fprintf(stderr, "shared memory object not ready yet\n");
         return EXIT_FAILURE;
     }
 
@@ -75,7 +75,7 @@ int main(void) {
     }
     close(fd);
 
-    printf("%d %s\n", shm->valeur, shm->message);
+    printf("%d %s\n", shm->value, shm->message);
 
     munmap(shm, sizeof *shm);
     return EXIT_SUCCESS;

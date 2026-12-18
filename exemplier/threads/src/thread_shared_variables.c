@@ -23,7 +23,7 @@
  * @file thread_shared_variables.c
  * @brief Program to analyse: which variables are shared by the threads?
  *
- * Lecture: chapter os-08 "Threads" ("Exemple - un programme à analyser").
+ * Course, chapter "Threads", slide "Quels threads accèdent au même objet ?".
  *
  * | Variable              | Instances | Location              | Shared?       |
  * |-----------------------|-----------|-----------------------|---------------|
@@ -56,7 +56,7 @@ void *todo(void *vargp) {
     long myid = (long) vargp;         /* local */
     static int svar = 0;              /* static */
 
-    printf("[%ld] : %s (svar=%d)\n", myid, ptr[myid], ++svar);
+    printf("[%ld]: %s (svar=%d)\n", myid, ptr[myid], ++svar);
     return NULL;
 }
 

@@ -24,8 +24,9 @@
  * @file thread_square.c
  * @brief Passes an argument to a thread and gets its result back.
  *
- * Lecture: chapter os-08 "Threads" ("Passer un argument, récupérer un
- * résultat").
+ * Course, chapter "Threads", slides "Calculer dans une structure fournie
+ * par le principal" and "Créer le thread, attendre et afficher le
+ * résultat" (the slides pass a structure; here, a single long).
  *
  * The thread receives the address of a long, computes its square in a
  * block allocated on the heap and returns its address. The main thread
@@ -42,7 +43,7 @@
  * \endcode
  */
 
-void *carre(void *arg) {
+void *square(void *arg) {
     long n = *(long *) arg;          /* argument */
     long *res = malloc(sizeof *res);
     if (res == NULL) {
@@ -58,14 +59,14 @@ int main(void) {
     void *ret;
     int err;
 
-    err = pthread_create(&tid, NULL, carre, &n);
+    err = pthread_create(&tid, NULL, square, &n);
     if (err != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     pthread_join(tid, &ret);         /* ret = res */
     if (ret == NULL) {
-        fprintf(stderr, "carre : malloc a échoué\n");
+        fprintf(stderr, "square: malloc failed\n");
         exit(EXIT_FAILURE);
     }
     printf("%ld\n", *(long *) ret);  /* 49 */

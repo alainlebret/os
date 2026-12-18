@@ -28,8 +28,8 @@
  *
  * Example 1 of the lecture: creates a POSIX shared memory segment, sizes
  * it, projects it, works on it, then frees it.
- * Lecture: chapter os-09b "Mémoire partagée" ("Exemple 1 - créer,
- * projeter, libérer").
+ * Course, chapter "Mémoire partagée", slide "Retirer le nom, fermer ou
+ * déprojeter".
  *
  * Life cycle: shm_open() -> ftruncate() -> mmap() -> access -> munmap()
  * -> shm_unlink(). After mmap(), the descriptor can be closed: the

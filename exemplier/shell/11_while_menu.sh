@@ -37,11 +37,11 @@ while [ "$continue_loop" = "y" ]; do
     echo
 
     # Read user choice in silent mode
-    read -s -r choix
+    read -s -r choice
     echo
 
     # Process user choice
-    case "$choix" in
+    case "$choice" in
         [Dd]) date ;;
         [Uu]) who ;;
         [Ww]) pwd ;;

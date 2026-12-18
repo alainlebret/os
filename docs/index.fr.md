@@ -20,7 +20,7 @@ available [in English](https://alainlebret.com/os/).*
 | [Mémoire](../exemplier/memory/README.fr.md) | Organisation d'un processus en mémoire, `mmap()`, taille de page |
 | [Synchronisation](../exemplier/synchronization/README.fr.md) | Situations de compétition, mutex, sémaphores, variables de condition, verrous de fichiers |
 | [Communication entre processus](../exemplier/interprocess/README.fr.md) | Signaux, tubes, files de messages, mémoire partagée, minuteries |
-| [Sockets](../exemplier/sockets/README.fr.md) | Clients et serveurs TCP et UDP, serveurs itératifs et concurrents |
+| [Sockets](../exemplier/interprocess/sockets/README.fr.md) | Clients et serveurs TCP et UDP, serveurs itératifs et concurrents |
 | [Multiplexage des entrées-sorties](../exemplier/multiplexing/README.fr.md) | `select()` et `poll()` |
 | [Threads](../exemplier/threads/README.fr.md) | Threads POSIX, arguments, variables partagées, threads détachés |
 | [Divers](../exemplier/various/README.fr.md) | Autres exemples |

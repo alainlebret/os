@@ -32,7 +32,7 @@
 
 int main(void) {
     int fd;
-    ssize_t nbcar;
+    ssize_t nb_read;
     char buffer[SIZE] = {0};
 
     fd = open("file.out", O_CREAT | O_WRONLY | O_TRUNC, 0644);
@@ -44,14 +44,14 @@ int main(void) {
     const char prompt[] = "Type your input (Ctrl+D to end):\n";
     write(STDOUT_FILENO, prompt, sizeof(prompt) - 1); /* without the final '\0' */
 
-    while ((nbcar = read(STDIN_FILENO, buffer, SIZE)) > 0) {
-        if (write(fd, buffer, (size_t) nbcar) == -1) {
+    while ((nb_read = read(STDIN_FILENO, buffer, SIZE)) > 0) {
+        if (write(fd, buffer, (size_t) nb_read) == -1) {
             perror("Error writing file.out");
             close(fd);
             exit(EXIT_FAILURE);
         }
     }
-    if (nbcar == -1) {
+    if (nb_read == -1) {
         perror("Error reading standard input");
         close(fd);
         exit(EXIT_FAILURE);

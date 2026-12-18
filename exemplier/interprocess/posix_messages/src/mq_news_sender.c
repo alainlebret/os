@@ -32,7 +32,8 @@
  * @brief Sender of one message with a priority to the POSIX queue "/news".
  *
  * Course "Operating Systems", chapter "Files de messages", slide
- * "Exemple - émetteur". To be used with mq_news_receiver.c.
+ * "Émetteur -- ouvrir, envoyer, fermer" (same roles, with a news queue
+ * instead of print jobs). To be used with mq_news_receiver.c.
  *
  * The sender opens the existing queue (created by the receiver) in write
  * only mode, deposits one message with the given priority and closes the
@@ -45,14 +46,14 @@
  * \endcode
  */
 
-#define NOM "/news"      /* created by the receiver */
+#define QUEUE_NAME "/news"      /* created by the receiver */
 
 int main(int argc, char *argv[]) {
     if (argc != 3) {
-        fprintf(stderr, "usage : %s prio msg\n", argv[0]);
+        fprintf(stderr, "Usage: %s priority message\n", argv[0]);
         return EXIT_FAILURE;
     }
-    mqd_t mq = mq_open(NOM, O_WRONLY);
+    mqd_t mq = mq_open(QUEUE_NAME, O_WRONLY);
     if (mq == (mqd_t) -1) {
         perror("mq_open");
         return EXIT_FAILURE;

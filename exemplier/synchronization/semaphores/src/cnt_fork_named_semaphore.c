@@ -30,8 +30,8 @@
  * Running example, correction 1, fork version: two child processes
  * increment a counter in a POSIX shared memory segment, protected by a
  * named POSIX semaphore.
- * Lecture: chapter os-10 "Synchronisation", appendices ("Fil rouge -
- * correction 1, version fork" and "Sémaphore nommé - créer et observer").
+ * Course, chapter "Synchronisation", slide "Entre processus -- ouvrir le
+ * même sémaphore nommé".
  *
  * The named semaphore is opened before fork(): the children inherit it.
  * Under Linux, it is visible as /dev/shm/sem.cnt-sem until sem_unlink().

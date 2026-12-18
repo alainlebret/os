@@ -28,7 +28,7 @@
  * @brief The parent sends SIGUSR1 to its child with kill().
  *
  * Course "Operating Systems", chapter "Signaux", slide
- * "Exemple parent -> enfant".
+ * "Envoyer un signal à un processus ou à un groupe".
  *
  * The child installs no handler: the default action of SIGUSR1 terminates
  * it. The parent then decodes the status returned by waitpid().

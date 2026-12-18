@@ -27,8 +27,8 @@
  * @brief Reproduces the shell pipeline "ls | grep txt".
  *
  * Course "Operating Systems", chapter "Tubes", slides
- * "Pipeline (1/2) : enfant 1, ls" and "Pipeline (2/2) : enfant 2, grep,
- * et parent".
+ * "Chaque enfant redirige un flot" and "Le parent ferme ses descripteurs
+ * avant d'attendre" (shown there with grep | wc).
  *
  * The parent creates the pipe and two children:
  * - child 1 redirects its stdout to the write end, then executes ls;

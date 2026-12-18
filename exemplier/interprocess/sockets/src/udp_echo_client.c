@@ -28,8 +28,7 @@
  * @file udp_echo_client.c
  * @brief Running example: UDP echo sender (port 5001).
  *
- * Lecture: chapter os-11 "Sockets" ("Fil rouge - émetteur UDP (1/2)"
- * and "(2/2)").
+ * Course, chapter "Sockets", slide "Un écho UDP, du client au serveur".
  *
  * The sender sends its second argument in one datagram to the receiver
  * (udp_echo_server), then waits for the echo and displays it.
@@ -42,8 +41,8 @@
  * The port can be changed at compile time: -DPORT=5002.
  *
  * \code{.bash}
- *   $ ./udp_echo_client 127.0.0.1 salut
- *   écho : salut
+ *   $ ./udp_echo_client 127.0.0.1 hello
+ *   echo: hello
  * \endcode
  */
 
@@ -54,7 +53,7 @@
 /**
  * @brief Displays the error message (perror), then exits.
  */
-void erreur(const char *msg) {
+void fail(const char *msg) {
     perror(msg);
     exit(EXIT_FAILURE);
 }
@@ -64,31 +63,31 @@ int main(int argc, char *argv[]) {
     char buf[1500];
 
     if (argc != 3) {
-        fprintf(stderr, "usage : %s ip msg\n", argv[0]);
+        fprintf(stderr, "Usage: %s ip message\n", argv[0]);
         exit(EXIT_FAILURE);
     }
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd == -1) {
-        erreur("socket");
+        fail("socket");
     }
     memset(&srv, 0, sizeof srv);
     srv.sin_family = AF_INET;
     srv.sin_port = htons(PORT);
     if (inet_pton(AF_INET, argv[1], &srv.sin_addr) != 1) {
-        fprintf(stderr, "adresse invalide\n");
+        fprintf(stderr, "Invalid IPv4 address\n");
         exit(EXIT_FAILURE);
     }
 
     if (sendto(fd, argv[2], strlen(argv[2]), 0,
                (struct sockaddr *) &srv, sizeof srv) == -1) {
-        erreur("sendto");
+        fail("sendto");
     }
     ssize_t n = recvfrom(fd, buf, sizeof buf - 1, 0, NULL, NULL);
     if (n == -1) {
-        erreur("recvfrom");
+        fail("recvfrom");
     }
     buf[n] = '\0';
-    printf("écho : %s\n", buf);
+    printf("echo: %s\n", buf);
     close(fd);
 
     return EXIT_SUCCESS;

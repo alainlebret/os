@@ -26,8 +26,8 @@
  *
  * Running example, correction 3: the shared counter is a C11 atomic
  * variable.
- * Lecture: chapter os-10 "Synchronisation" ("Fil rouge - correction 3 :
- * atomique").
+ * Course, chapter "Synchronisation", slide "Complément -- une opération
+ * atomique sur le compteur".
  *
  * atomic_fetch_add() is a single indivisible instruction (x86: lock add):
  * neither lock nor waiting queue. On an atomic_uint, cnt++ is atomic too.
@@ -60,12 +60,12 @@ int main(void) {
 
     if ((err = pthread_create(&t1, NULL, count, NULL)) != 0 ||
         (err = pthread_create(&t2, NULL, count, NULL)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     if ((err = pthread_join(t1, NULL)) != 0 ||
         (err = pthread_join(t2, NULL)) != 0) {
-        fprintf(stderr, "pthread_join : %s\n", strerror(err));
+        fprintf(stderr, "pthread_join: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     printf("cnt=%u\n", atomic_load(&cnt));

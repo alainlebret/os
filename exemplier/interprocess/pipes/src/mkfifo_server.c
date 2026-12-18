@@ -61,13 +61,13 @@ int main(void) {
     unlink(QUESTION);
     unlink(RESPONSE);
 
-    /* Création des tubes nommés */
+    /* Create the named pipes */
     if (mkfifo(QUESTION, 0644) == -1 || mkfifo(RESPONSE, 0644) == -1) {
-        perror("Impossible de créer les tubes");
+        perror("Unable to create the named pipes");
         exit(EXIT_FAILURE);
     }
 
-    /* Attente des ouvertures Clients */
+    /* Wait until a client opens the pipes */
     fdq = open(QUESTION, O_RDONLY);
     if (fdq == -1) {
         fprintf(stderr, "Unable to access to input named pipe %s\n", QUESTION);

@@ -26,11 +26,11 @@
 
 /**
  * @file pipes_terminal_poll.c
- * @brief Running example, version 3: reads two pipes and the terminal with
+ * @brief Running example, version 2: reads two pipes and the terminal with
  * poll().
  *
- * Lecture: chapter os-07 "Multiplexage des entrées/sorties"
- * (running example "Version 3 - poll()").
+ * Course, chapter "Multiplexage des entrées/sorties", slide
+ * "Version 2 -- attendre et parcourir le tableau".
  *
  * Same scenario as pipes_terminal_select.c: two children write 5 messages
  * each into their own pipe (A every 3 seconds, B every second) and the
@@ -53,7 +53,7 @@
  * \endcode
  */
 
-#define NB 3
+#define SOURCE_COUNT 3
 
 /**
  * @brief Handles a fatal error and exits.
@@ -65,23 +65,23 @@ void handle_fatal_error_and_exit(const char *msg) {
 }
 
 /**
- * @brief Child code: writes 5 messages into the pipe, one every 'delai'
+ * @brief Child code: writes 5 messages into the pipe, one every 'delay'
  * seconds, then terminates.
  */
-void producteur(int tube[2], const char *nom, int delai) {
-    close(tube[0]);          /* child: writer */
+void producer(int pipe_fd[2], const char *name, int delay) {
+    close(pipe_fd[0]);          /* child: writer */
     for (int i = 1; i <= 5; i++) {
-        sleep(delai);
-        dprintf(tube[1], "[%s] message %d\n", nom, i);
+        sleep(delay);
+        dprintf(pipe_fd[1], "[%s] message %d\n", name, i);
     }
-    exit(EXIT_SUCCESS);      /* closes tube[1] */
+    exit(EXIT_SUCCESS);      /* closes pipe_fd[1] */
 }
 
 /**
  * @brief Reads fd once and copies what was read to the standard output.
  * @return 0 on EOF, -1 on error, otherwise the number of bytes read.
  */
-ssize_t copier(int fd) {
+ssize_t copy_once(int fd) {
     char buf[256];
     ssize_t n = read(fd, buf, sizeof buf);
     if (n > 0) {
@@ -93,10 +93,10 @@ ssize_t copier(int fd) {
 }
 
 int main(void) {
-    int tube_a[2], tube_b[2];
+    int pipe_a[2], pipe_b[2];
     pid_t pid;
 
-    if (pipe(tube_a) == -1) {
+    if (pipe(pipe_a) == -1) {
         handle_fatal_error_and_exit("pipe");
     }
     pid = fork();
@@ -104,11 +104,11 @@ int main(void) {
         handle_fatal_error_and_exit("fork");
     }
     if (pid == 0) {
-        producteur(tube_a, "A", 3);   /* does not return */
+        producer(pipe_a, "A", 3);   /* does not return */
     }
-    close(tube_a[1]);                 /* parent: reader */
+    close(pipe_a[1]);                 /* parent: reader */
 
-    if (pipe(tube_b) == -1) {
+    if (pipe(pipe_b) == -1) {
         handle_fatal_error_and_exit("pipe");
     }
     pid = fork();
@@ -116,36 +116,36 @@ int main(void) {
         handle_fatal_error_and_exit("fork");
     }
     if (pid == 0) {
-        producteur(tube_b, "B", 1);
+        producer(pipe_b, "B", 1);
     }
-    close(tube_b[1]);
+    close(pipe_b[1]);
 
-    struct pollfd fds[NB] = {
-        { .fd = tube_a[0],    .events = POLLIN, .revents = 0 },
-        { .fd = tube_b[0],    .events = POLLIN, .revents = 0 },
+    struct pollfd fds[SOURCE_COUNT] = {
+        { .fd = pipe_a[0],    .events = POLLIN, .revents = 0 },
+        { .fd = pipe_b[0],    .events = POLLIN, .revents = 0 },
         { .fd = STDIN_FILENO, .events = POLLIN, .revents = 0 },
     };
-    int ouverts = NB;                 /* sources still open */
+    int active = SOURCE_COUNT;                 /* sources still open */
 
-    while (ouverts > 0) {
-        if (poll(fds, NB, -1) == -1) {    /* -1: infinite */
+    while (active > 0) {
+        if (poll(fds, SOURCE_COUNT, -1) == -1) {    /* -1: infinite */
             if (errno == EINTR) {
                 continue;             /* signal received: resume */
             }
             perror("poll");
             break;
         }
-        for (int i = 0; i < NB; i++) {
+        for (int i = 0; i < SOURCE_COUNT; i++) {
             short ev = fds[i].revents;
             if (ev == 0) {
                 continue;
             }
             /* POLLERR, POLLNVAL: unusable fd */
             if ((ev & (POLLERR | POLLNVAL))
-                || copier(fds[i].fd) <= 0) {  /* EOF, error */
+                || copy_once(fds[i].fd) <= 0) {  /* EOF, error */
                 close(fds[i].fd);
                 fds[i].fd = -1;           /* ignored by poll() */
-                ouverts--;
+                active--;
             }
         }
     }

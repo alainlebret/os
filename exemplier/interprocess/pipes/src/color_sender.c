@@ -72,7 +72,7 @@ int main(void) {
         if (fgets(color_name, sizeof(color_name), stdin) == NULL) {
             snprintf(color_name, sizeof(color_name), "FIN"); /* EOF (Ctrl-D): also stop color_changer */
         }
-        trim_newline(color_name); /* Suppression du caractère de fin de ligne */
+        trim_newline(color_name); /* remove the newline character */
 
         /* Ecriture de la couleur vers le tube */
         bytes_written = write(pipe_fd, color_name, strlen(color_name) + 1);
@@ -82,7 +82,7 @@ int main(void) {
             exit(EXIT_FAILURE);
         }
 
-        /* Teste si l'entrée est le mot-clé "FIN" de manière à quitter */
+        /* Quit when the input is the keyword "FIN" */
         if (strcmp(color_name, "FIN") == 0) {
             break;
         }

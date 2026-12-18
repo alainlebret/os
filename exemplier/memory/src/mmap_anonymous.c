@@ -25,7 +25,7 @@
  * @file mmap_anonymous.c
  * @brief Allocates 1 GiB with an anonymous projection (MAP_ANONYMOUS).
  *
- * Lecture: chapter os-09a "Mémoire virtuelle" ("Projection anonyme").
+ * Course, chapter "Mémoire virtuelle", slide "Projeter sans fichier".
  *
  * The area is linked to no file and is filled with zeros. Only the pages
  * actually touched receive a physical frame: here, only the first one.
@@ -45,15 +45,15 @@
  */
 
 int main(void) {
-    size_t taille = 1UL << 30;              /* 1 GiB */
-    int *t = mmap(NULL, taille, PROT_READ | PROT_WRITE,
+    size_t size = 1UL << 30;              /* 1 GiB */
+    int *t = mmap(NULL, size, PROT_READ | PROT_WRITE,
                   MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (t == MAP_FAILED) { perror("mmap"); exit(EXIT_FAILURE); }
 
     t[0] = 42;     /* only this page receives a frame */
     printf("t[0] = %d, t[1] = %d\n", t[0], t[1]);
 
-    munmap(t, taille);  /* returned to the system, without a hole */
+    munmap(t, size);  /* returned to the system, without a hole */
 
     return EXIT_SUCCESS;
 }

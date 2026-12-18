@@ -27,29 +27,25 @@
  * @brief Running example: square matrix product R = A x B computed by
  * 4 threads, one per quadrant of R.
  *
- * Lecture: chapter os-08 "Threads" (running example "découpage en
- * quadrants").
+ * Course, chapter "Threads". The lab "Produit matriciel multithreadé"
+ * splits R into bands of rows instead of quadrants.
  *
  * Each element R[i][j] is the dot product of row i of A and column j of B:
  * it is computed independently of the others. Each thread computes one
  * quadrant of R (0: top left, 1: top right, 2: bottom left, 3: bottom
- * right), so no two threads write to the same place: no lock is needed.
+ * right).
  *
  * The program multiplies two n x n matrices (n even, 512 by default or
  * given as argument) with one thread, then with 4 threads, checks that both
  * results are equal and displays both durations.
  *
  * Key points:
- *   - each thread receives the address of its own args_t structure;
- *   - args[] remains valid until the pthread_join() calls;
- *   - small matrices: the multi-thread version is slower, since creating
- *     and joining the threads costs more than the computation;
  *   - the matrices are filled with rand_r() and a private seed (see the
- *     slide "Correction : les versions _r").
+ *     slide "Une fonction sûre en appels concurrents").
  *
  * \code{.bash}
  *   $ ./matrix_product_threads 1024
- *   n = 1024 : 1 thread 2.84 s, 4 threads 0.93 s, résultats identiques
+ *   n = 1024: 1 thread 2.84 s, 4 threads 0.93 s, results identical
  * \endcode
  */
 
@@ -115,10 +111,10 @@ void free_matrix(matrix_t *m) {
 /**
  * @brief Fills a matrix with pseudo-random values in [0, 1).
  */
-void fill_matrix(matrix_t *m, unsigned int graine) {
+void fill_matrix(matrix_t *m, unsigned int seed) {
     for (int i = 0; i < m->rows; i++) {
         for (int j = 0; j < m->columns; j++) {
-            m->matrix[i][j] = rand_r(&graine) / ((double) RAND_MAX + 1);
+            m->matrix[i][j] = rand_r(&seed) / ((double) RAND_MAX + 1);
         }
     }
 }
@@ -158,7 +154,7 @@ void multi_thread(matrix_t *m1, matrix_t *m2, matrix_t *answer) {
         err = pthread_create(&tid[q], NULL,
                              product_matrix_thread, &args[q]);
         if (err != 0) {
-            fprintf(stderr, "pthread_create : %s\n", strerror(err));
+            fprintf(stderr, "pthread_create: %s\n", strerror(err));
             exit(EXIT_FAILURE);
         }
     }
@@ -199,7 +195,7 @@ int main(int argc, char *argv[]) {
         }
     }
     if (n <= 0 || n % 2 != 0) {
-        fprintf(stderr, "usage : %s [n pair > 0]\n", argv[0]);
+        fprintf(stderr, "Usage: %s [even n > 0]\n", argv[0]);
         exit(EXIT_FAILURE);
     }
 
@@ -224,8 +220,8 @@ int main(int argc, char *argv[]) {
             }
         }
     }
-    printf("n = %d : 1 thread %.2f s, 4 threads %.2f s, résultats %s\n",
-           n, t1 - t0, t2 - t1, identical ? "identiques" : "DIFFÉRENTS");
+    printf("n = %d: 1 thread %.2f s, 4 threads %.2f s, results %s\n",
+           n, t1 - t0, t2 - t1, identical ? "identical" : "DIFFERENT");
 
     free_matrix(a);
     free_matrix(b);

@@ -26,8 +26,8 @@
  *
  * Running example, correction 1: the shared counter protected by an
  * anonymous POSIX semaphore initialized to 1 (P / V around cnt++).
- * Lecture: chapter os-10 "Synchronisation" ("Fil rouge - correction 1 :
- * sémaphore").
+ * Course, chapter "Synchronisation", slide "Un sémaphore compte des
+ * autorisations".
  *
  * pshared = 0: the semaphore is shared by the threads of the process.
  * Failed version: ../../various/src/cnt_thread.c.
@@ -69,12 +69,12 @@ int main(void) {
     }
     if ((err = pthread_create(&t1, NULL, count, NULL)) != 0 ||
         (err = pthread_create(&t2, NULL, count, NULL)) != 0) {
-        fprintf(stderr, "pthread_create : %s\n", strerror(err));
+        fprintf(stderr, "pthread_create: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     if ((err = pthread_join(t1, NULL)) != 0 ||
         (err = pthread_join(t2, NULL)) != 0) {
-        fprintf(stderr, "pthread_join : %s\n", strerror(err));
+        fprintf(stderr, "pthread_join: %s\n", strerror(err));
         exit(EXIT_FAILURE);
     }
     sem_destroy(&sem);             /* cnt is 200000000 */

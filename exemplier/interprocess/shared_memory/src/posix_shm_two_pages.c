@@ -29,8 +29,8 @@
  *
  * Example 3 of the lecture: a segment of two pages, projected twice; a
  * structure s1_t in the first page and a structure s2_t in the second one.
- * Lecture: chapter os-09b "Mémoire partagée" ("Exemple 3 - un échange
- * plus complexe").
+ * Course, chapter "Mémoire partagée": a richer exchange, over two
+ * pages.
  *
  * The child writes into both structures, the parent waits for it, then
  * reads. The page size is asked with sysconf(): the offset given to mmap()
