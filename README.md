@@ -18,7 +18,7 @@ git clone https://github.com/alainlebret/os.git
 cd os
 make -C exemplier             # construit tous les exemples en C
 cd exemplier/process
-./bin/fork_memoire            # un processus, deux exécutions après fork()
+./bin/fork_memory             # un processus, deux exécutions après fork()
 ```
 
 Il faut un système de type Unix (Linux, macOS, ou Windows avec WSL), un compilateur C et `make`. Linux est la plateforme de référence : quelques exemples, signalés dans leur README, n'existent que sous Linux. Les exemples en Rust se construisent avec `cargo build` dans `exemplier-rust/`. Détails : [Pour commencer](docs/getting-started.fr.md).
@@ -67,7 +67,7 @@ git clone https://github.com/alainlebret/os.git
 cd os
 make -C exemplier             # builds every C example
 cd exemplier/process
-./bin/fork_memoire            # one process, two executions after fork()
+./bin/fork_memory             # one process, two executions after fork()
 ```
 
 You need a Unix-like system (Linux, macOS, or Windows with WSL), a C compiler and `make`. Linux is the reference platform: a few examples, flagged in their README, exist on Linux only. The Rust examples build with `cargo build` in `exemplier-rust/`. Details: [Getting started](docs/getting-started.en.md).

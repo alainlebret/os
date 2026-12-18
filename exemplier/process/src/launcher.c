@@ -20,19 +20,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "attendre.h"
+#include "wait_for_child.h"
 
 /**
- * @file lancer.c
+ * @file launcher.c
  *
- * @brief Lance une commande dans un processus enfant (fork() + execvp()),
- * attend sa fin et affiche son état de terminaison.
+ * @brief Runs a command in a child process (fork() + execvp()), waits for
+ * it and prints its termination status.
+ *
+ * Exit status of this launcher: the child's exit code if the child ended
+ * normally (127 if execvp() failed), 1 if a signal killed it.
  */
 
 int main(int argc, char *argv[])
 {
     if (argc < 2) {
-        fprintf(stderr, "Usage : %s commande [arguments...]\n", argv[0]);
+        fprintf(stderr, "Usage: %s command [arguments...]\n", argv[0]);
         return EXIT_FAILURE;
     }
     pid_t pid = fork();
@@ -42,21 +45,21 @@ int main(int argc, char *argv[])
     }
     if (pid == 0) {
         execvp(argv[1], &argv[1]);
-        perror("execvp");
-        _exit(127);
+        perror("execvp");  /* reached only if execvp() failed */
+        _exit(127);        /* do not flush the stdio buffers copied by fork() */
     }
     int status;
-    if (attendre(pid, &status) == -1) {
+    if (wait_for_child(pid, &status) == -1) {
         perror("waitpid");
         return EXIT_FAILURE;
     }
     if (WIFEXITED(status)) {
         int code = WEXITSTATUS(status);
-        printf("code de sortie : %d\n", code);
+        printf("exit code: %d\n", code);
         return code;
     }
     if (WIFSIGNALED(status)) {
-        printf("tué par le signal %d\n", WTERMSIG(status));
+        printf("killed by signal %d\n", WTERMSIG(status));
     }
     return EXIT_FAILURE;
 }

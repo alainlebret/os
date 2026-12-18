@@ -39,8 +39,8 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 $(BIN_DIR)/%: $(OBJ_DIR)/%.o
 	$(CC) $< -o $@ $(LDFLAGS)
 
-# Programs that include attendre.h are rebuilt when it changes
-$(patsubst %.c,%.o,$(shell grep -l '"attendre.h"' $(SRC_DIR)/*.c)): $(SRC_DIR)/attendre.h
+# Programs that include wait_for_child.h are rebuilt when it changes
+$(patsubst %.c,%.o,$(shell grep -l '"wait_for_child.h"' $(SRC_DIR)/*.c)): $(SRC_DIR)/wait_for_child.h
 
 clean:
 	rm -f $(OBJ_DIR)/*.o

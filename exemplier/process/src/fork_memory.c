@@ -20,13 +20,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "attendre.h"
+#include "wait_for_child.h"
 
 /**
- * @file fork_memoire.c
+ * @file fork_memory.c
  *
- * @brief Après fork(), le parent et l'enfant ont chacun leur propre copie
- * de la mémoire : modifier x dans l'enfant ne change pas x dans le parent.
+ * @brief After fork(), the parent and the child each have their own copy of
+ * the memory: changing x in the child does not change x in the parent.
  */
 
 int main(void)
@@ -39,12 +39,12 @@ int main(void)
     }
     if (pid == 0) {
         x = 20;
-        printf("enfant : x = %d\n", x);
+        printf("child: x = %d\n", x);
         return EXIT_SUCCESS;
     }
-    printf("parent : x = %d\n", x);
+    printf("parent: x = %d\n", x);
     int status;
-    if (attendre(pid, &status) == -1) {
+    if (wait_for_child(pid, &status) == -1) {
         perror("waitpid");
         return EXIT_FAILURE;
     }

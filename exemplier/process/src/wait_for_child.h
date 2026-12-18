@@ -17,27 +17,27 @@
  */
 
 /**
- * @file attendre.h
+ * @file wait_for_child.h
  *
- * @brief Fonction attendre() : waitpid() bloquant sur un enfant précis,
- * relancé si un signal l'interrompt (EINTR).
+ * @brief wait_for_child(): blocking waitpid() on one given child, started
+ * again when a signal interrupts it (EINTR).
  */
 
-#ifndef ATTENDRE_H
-#define ATTENDRE_H
+#ifndef WAIT_FOR_CHILD_H
+#define WAIT_FOR_CHILD_H
 
 #include <errno.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 
-/* Attente bloquante d'un enfant précis ; recommencer si un signal interrompt. */
-static int attendre(pid_t enfant, int *status)
+/* Wait for the given child; start again if a signal interrupts the wait. */
+static int wait_for_child(pid_t child, int *status)
 {
-    pid_t resultat;
+    pid_t result;
     do {
-        resultat = waitpid(enfant, status, 0);
-    } while (resultat == -1 && errno == EINTR);
-    return resultat == -1 ? -1 : 0;
+        result = waitpid(child, status, 0);
+    } while (result == -1 && errno == EINTR);
+    return result == -1 ? -1 : 0;
 }
 
 #endif

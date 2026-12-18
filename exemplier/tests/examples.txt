@@ -10,9 +10,9 @@
 # applications (Firefox, VLC, gnuplot), become daemons, create huge files, or
 # show a failure on purpose (pipe_deadlock, signal_06, signal_08b...).
 
-process exec_variantes
-process fork_memoire
-process lancer true
+process exec_variants
+process fork_memory
+process launcher true
 process process_01
 process process_02
 process process_04b

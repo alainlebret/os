@@ -20,13 +20,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "attendre.h"
+#include "wait_for_child.h"
 
 /**
  * @file zombie.c
  *
- * @brief Montre un enfant zombie : l'enfant se termine, le parent ne le
- * récupère qu'après un appui sur Entrée (à observer avec ps).
+ * @brief Shows a zombie child: the child ends at once, but the parent
+ * collects its termination status only after Enter is pressed. Observe the
+ * zombie (state Z) with ps in the meantime.
  */
 
 int main(void)
@@ -39,18 +40,18 @@ int main(void)
     if (pid == 0) {
         _exit(7);
     }
-    printf("parent=%ld enfant=%ld\n", (long)getpid(), (long)pid);
-    puts("Dans un autre terminal : ps -o pid,ppid,stat,comm -p PID_ENFANT");
-    puts("Puis appuyer sur Entrée ici pour récupérer l'état de terminaison.");
+    printf("parent=%ld child=%ld\n", (long)getpid(), (long)pid);
+    printf("In another terminal: ps -o pid,ppid,stat,comm -p %ld\n", (long)pid);
+    puts("Then press Enter here to collect the termination status.");
     fflush(stdout);
     (void)getchar();
     int status;
-    if (attendre(pid, &status) == -1) {
+    if (wait_for_child(pid, &status) == -1) {
         perror("waitpid");
         return EXIT_FAILURE;
     }
     if (WIFEXITED(status)) {
-        printf("état de terminaison récupéré : code %d\n", WEXITSTATUS(status));
+        printf("termination status collected: exit code %d\n", WEXITSTATUS(status));
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;

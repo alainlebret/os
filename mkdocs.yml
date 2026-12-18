@@ -71,6 +71,7 @@ plugins:
             Threads: Threads
             Various: Divers
             Rust examples: Exemples en Rust
+            Glossary: Glossaire
 
 # Writes the chapter pages (docs/c/, docs/rust.*.md) before each build.
 hooks:
@@ -108,3 +109,4 @@ nav:
       - Threads: c/threads.md
       - Various: c/various.md
   - Rust examples: rust.md
+  - Glossary: glossary.md
