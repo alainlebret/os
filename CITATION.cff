@@ -12,6 +12,8 @@ abstract: >-
 authors:
   - family-names: Lebret
     given-names: Alain
+    affiliation: "ENSICAEN"
+    orcid: "https://orcid.org/0000-0002-3566-2261"
 version: "2026-2027.1"
 date-released: 2026-12-18
 doi: "10.5281/zenodo.25377771"
