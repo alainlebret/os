@@ -3,6 +3,7 @@
 [![CI](https://github.com/alainlebret/os/actions/workflows/ci.yml/badge.svg)](https://github.com/alainlebret/os/actions/workflows/ci.yml)
 [![Docs](https://github.com/alainlebret/os/actions/workflows/docs.yml/badge.svg)](https://alainlebret.com/os/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25377771.svg)](https://doi.org/10.5281/zenodo.25377771)
 
 ## Systèmes d'exploitation
 
@@ -49,7 +50,7 @@ Il faut un système de type Unix (Linux, macOS, ou Windows avec WSL), un compila
 
 ### Licence, citation et contributions
 
-Les exemples de code sont diffusés sous licence [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) (voir [`LICENSE`](LICENSE)). Pour les citer, utilisez [`CITATION.cff`](CITATION.cff) (bouton « Cite this repository » de GitHub). Pour signaler une erreur ou proposer un exemple, voir [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Les exemples de code sont diffusés sous licence [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) (voir [`LICENSE`](LICENSE)). Pour les citer, utilisez [`CITATION.cff`](CITATION.cff) (bouton « Cite this repository » de GitHub) ou le DOI [10.5281/zenodo.25377771](https://doi.org/10.5281/zenodo.25377771), qui désigne toutes les versions archivées sur Zenodo. Pour signaler une erreur ou proposer un exemple, voir [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 -----
 
@@ -98,4 +99,4 @@ On every push, continuous integration (GitHub Actions):
 
 ### License, citation and contributions
 
-The code examples are provided under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license (see [`LICENSE`](LICENSE)). To cite them, use [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). To report an error or suggest an example, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The code examples are provided under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license (see [`LICENSE`](LICENSE)). To cite them, use [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button) or the DOI [10.5281/zenodo.25377771](https://doi.org/10.5281/zenodo.25377771), which covers every version archived on Zenodo. To report an error or suggest an example, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
