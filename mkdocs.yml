@@ -3,7 +3,7 @@
 #   pip install -r docs/requirements.txt && mkdocs serve
 site_name: POSIX system programming
 site_description: POSIX system programming examples in C and Rust for an operating systems course
-site_url: https://alainlebret.github.io/os/
+site_url: https://alainlebret.com/os/
 site_author: Alain Lebret
 repo_url: https://github.com/alainlebret/os
 repo_name: alainlebret/os
@@ -12,6 +12,7 @@ copyright: Copyright &copy; 1995-2026 Alain Lebret &middot; Apache License 2.0
 
 theme:
   name: material
+  custom_dir: overrides
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default

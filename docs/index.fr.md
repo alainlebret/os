@@ -8,7 +8,7 @@ l'ENSICAEN. Chaque exemple est un programme court et complet qui montre un
 mécanisme d'un système POSIX : créer un processus, partager de la mémoire,
 synchroniser des threads, communiquer par une socket. Chaque page ci-dessous
 décrit les exemples d'un chapitre, puis montre leur code. *This site is also
-available [in English](https://alainlebret.github.io/os/).*
+available [in English](https://alainlebret.com/os/).*
 
 ## Chapitres
 

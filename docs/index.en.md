@@ -7,7 +7,7 @@ The examples of this site come with my operating systems course, taught from
 example is a short, complete program that shows one mechanism of a POSIX
 system: create a process, share memory, synchronize threads, talk through a
 socket. Each page below describes the examples of a chapter, then shows their
-code. *Ce site existe aussi [en français](https://alainlebret.github.io/os/fr/).*
+code. *Ce site existe aussi [en français](https://alainlebret.com/os/fr/).*
 
 ## Chapters
 

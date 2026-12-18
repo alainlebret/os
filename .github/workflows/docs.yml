@@ -1,6 +1,6 @@
 # Site of the examples (MkDocs, English and French): built with --strict on
 # every push and pull request, published on GitHub Pages on pushes to master,
-# https://alainlebret.github.io/os/. Settings > Pages > Source must be
+# https://alainlebret.com/os/. Settings > Pages > Source must be
 # "GitHub Actions".
 name: Docs
 
