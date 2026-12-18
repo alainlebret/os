@@ -1,3 +1,14 @@
+/*
+ * Emulation of the POSIX message queues for macOS.
+ *
+ * From posix-macos-addons by Stanislav Pankevich (Apache License 2.0):
+ *     https://github.com/stanislaw/posix-macos-addons
+ * adapted from the code of W. Richard Stevens, "UNIX Network Programming,
+ * Volume 2: Interprocess Communications".
+ *
+ * This file has been modified for this repository: see README.md in
+ * src/macosx_mqueue.
+ */
 #include "macosx/mqueue.h"
 
 #include <errno.h>

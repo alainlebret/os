@@ -162,8 +162,9 @@ void run(void) {
     memset(&sin, 0, sizeof(sin));
     /* Address family = Internet */
     sin.sin_family = AF_INET;
-    /* Any local address (all the interfaces) */
-    sin.sin_addr.s_addr = htonl(INADDR_ANY);
+    /* 127.0.0.1: only the programs of this machine can reach the server.
+     * INADDR_ANY would accept the whole network, on all the interfaces */
+    sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     /* Set port number, using htons function to use proper byte order */
     sin.sin_port = htons(PORT);
 

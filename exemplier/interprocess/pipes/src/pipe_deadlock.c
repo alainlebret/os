@@ -62,7 +62,9 @@ static void handle_alarm(int sig) {
 #define STR2(x) #x
 #define STR(x) STR2(x)
     const char msg[] = "Deadlock: no data after " STR(DELAY) " s, the parent kills its child.\n";
-    write(STDERR_FILENO, msg, sizeof(msg) - 1);
+    if (write(STDERR_FILENO, msg, sizeof(msg) - 1) == -1) {
+        /* nothing to do: a handler cannot report this error */
+    }
     if (child_pid > 0)
         kill(child_pid, SIGKILL);
     _exit(EXIT_FAILURE);
@@ -87,8 +89,11 @@ int main(void) {
     if (pid == 0) {
         close(t1[1]);                  /* unused ends */
         close(t2[0]);
-        read(t1[0], buf, sizeof(buf)); /* waits */
-        write(t2[1], "reponse", 7);
+        if (read(t1[0], buf, sizeof(buf)) == -1      /* waits */
+            || write(t2[1], "reponse", 7) == -1) {
+            perror("child");
+            exit(EXIT_FAILURE);
+        }
         exit(EXIT_SUCCESS);
     }
 
@@ -109,8 +114,11 @@ int main(void) {
     printf("Parent and child are both waiting for each other...\n");
     fflush(stdout);
 
-    read(t2[0], buf, sizeof(buf));     /* waits */
-    write(t1[1], "requete", 7);
+    if (read(t2[0], buf, sizeof(buf)) == -1          /* waits */
+        || write(t1[1], "requete", 7) == -1) {
+        perror("parent");
+        exit(EXIT_FAILURE);
+    }
 
     /* Never reached */
     waitpid(pid, NULL, 0);

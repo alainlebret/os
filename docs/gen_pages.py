@@ -5,20 +5,33 @@
 Each chapter page is the README of the chapter (README.fr.md for the French
 version, when it exists), followed by every source file of the chapter in a
 collapsible block, read from the repository at build time: the site always
-shows the code of the commit it was built from. The pages are written as
-real files (docs/c/, docs/rust.*.md, docs/assets/), ignored by git, so that
+shows the code of the commit it was built from. A long chapter (SPLIT) has one
+more page for each part, that is for each "## " section of its README: the
+sources are in these pages, and each section links to its own. The pages are
+written as real files (docs/c/, docs/rust.*.md, docs/assets/), ignored by git, so that
 the i18n plugin sees them like the written pages. A file is rewritten only
 when its content changes, so that `mkdocs serve` does not rebuild forever.
 """
 
 import re
+from collections import Counter
 from pathlib import Path
 
 REPO = "https://github.com/alainlebret/os/blob/master"
 LANGUAGES = {".c": "c", ".h": "c", ".sh": "bash", ".rs": "rust"}
 LABELS = {
-    "en": {"sources": "Sources", "github": "View on GitHub"},
-    "fr": {"sources": "Code source", "github": "Voir sur GitHub"},
+    "en": {
+        "sources": "Sources",
+        "github": "View on GitHub",
+        "part": "Source code of this part",
+        "back": "List of the examples",
+    },
+    "fr": {
+        "sources": "Code source",
+        "github": "Voir sur GitHub",
+        "part": "Code source de cette partie",
+        "back": "Liste des exemples",
+    },
 }
 
 
@@ -27,6 +40,9 @@ CHAPTERS = [
     "process", "shell", "files", "memory", "synchronization",
     "interprocess", "multiplexing", "threads", "various",
 ]
+
+# Chapters whose sources are in one page for each part
+SPLIT = {"interprocess"}
 
 
 def sources(root: Path, pattern: str = "*") -> list[Path]:
@@ -64,6 +80,35 @@ def page(directory: Path, files: list[Path], base: Path, lang: str) -> str:
     return "\n".join(parts) + "\n"
 
 
+def split_pages(directory: Path, base: Path, lang: str) -> dict[str, str]:
+    """The page of the chapter, then one page for each part of its README.
+
+    The folder of a part is the one its table links to most often
+    (exemplier/interprocess/pipes/src/...: pipes).
+    """
+    name = directory.name
+    text = readme(directory, lang).read_text(encoding="utf-8").rstrip("\n")
+    head, *sections = re.split(r"^(?=## )", text, flags=re.MULTILINE)
+    chapter = [head.rstrip("\n")]
+    pages = {}
+    for section in sections:
+        folders = re.findall(rf"exemplier/{name}/(\w+)/src/", section)
+        if not folders:
+            raise ValueError(f"{name}: no source file in the section {section[:40]!r}")
+        part = Counter(folders).most_common(1)[0][0]
+        link = f"[{LABELS[lang]['part']}]({name}/{part}.md)"
+        chapter.append(section.rstrip("\n") + "\n\n" + link)
+        title = section.split("\n", 1)[0].removeprefix("## ")
+        back = f"[{LABELS[lang]['back']}](../{name}.md)"
+        blocks = [code_block(f, directory / part, base, lang) for f in sources(directory / part)]
+        pages[f"{name}/{part}"] = "\n".join([f"# {title}", "", back, "", *blocks]) + "\n"
+    folders = {f.relative_to(directory).parts[0] for f in sources(directory)}
+    missing = folders - {page.split("/")[1] for page in pages}
+    if missing:
+        raise ValueError(f"{name}: no section in the README for {missing}")
+    return {name: "\n\n".join(chapter) + "\n", **pages}
+
+
 def put(path: Path, data: bytes) -> None:
     """Writes data only when it differs from what the file holds."""
     if not path.exists() or path.read_bytes() != data:
@@ -77,12 +122,17 @@ def on_pre_build(config) -> None:
     pages = [
         (f"c/{name}", base / "exemplier" / name, sources(base / "exemplier" / name))
         for name in CHAPTERS
+        if name not in SPLIT
     ]
     rust = base / "exemplier-rust"
     pages.append(("rust", rust, sources(rust, "*.rs")))
     for name, directory, files in pages:
         for lang in LABELS:
             put(docs / f"{name}.{lang}.md", page(directory, files, base, lang).encode())
+    for name in sorted(SPLIT):
+        for lang in LABELS:
+            for path, text in split_pages(base / "exemplier" / name, base, lang).items():
+                put(docs / "c" / f"{path}.{lang}.md", text.encode())
     figure = base / "figures" / "programmation-systeme.svg"
     put(docs / "assets" / figure.name, figure.read_bytes())
 

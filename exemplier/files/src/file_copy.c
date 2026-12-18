@@ -30,6 +30,23 @@
 
 #define SIZE            80
 
+/**
+ * @brief Writes the n bytes of buf: write() may write only a part of them.
+ * @return 0, or -1 on error.
+ */
+int write_all(int fd, const char *buf, size_t n) {
+    size_t done = 0;
+
+    while (done < n) {
+        ssize_t written = write(fd, buf + done, n - done);
+        if (written == -1) {
+            return -1;
+        }
+        done += written;
+    }
+    return 0;
+}
+
 int main(void) {
     int fd;
     ssize_t nb_read;
@@ -42,10 +59,15 @@ int main(void) {
     }
 
     const char prompt[] = "Type your input (Ctrl+D to end):\n";
-    write(STDOUT_FILENO, prompt, sizeof(prompt) - 1); /* without the final '\0' */
+    /* sizeof - 1: without the final '\0' */
+    if (write_all(STDOUT_FILENO, prompt, sizeof(prompt) - 1) == -1) {
+        perror("Error writing the prompt");
+        close(fd);
+        exit(EXIT_FAILURE);
+    }
 
     while ((nb_read = read(STDIN_FILENO, buffer, SIZE)) > 0) {
-        if (write(fd, buffer, (size_t) nb_read) == -1) {
+        if (write_all(fd, buffer, (size_t) nb_read) == -1) {
             perror("Error writing file.out");
             close(fd);
             exit(EXIT_FAILURE);

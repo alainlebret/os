@@ -15,11 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#define _POSIX_C_SOURCE 200809L /* mq_timedsend(), clock_gettime() */
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <signal.h>
 #include <string.h>
+#include <errno.h>
+#include <time.h>
 #include <fcntl.h>
 #include <sys/time.h>
 
@@ -33,6 +36,11 @@
  * @file posix_msg_sender.c
  *
  * @brief A sender application using POSIX mqueue.
+ *
+ * It sends the current date until Ctrl-C. When the queue is full, it waits at
+ * most one second at a time with mq_timedsend(), then tests keep_running
+ * again: Ctrl-C stops it even if the signal does not interrupt the wait, as
+ * with the emulation of the queues on macOS.
  */
 
 volatile sig_atomic_t keep_running = 1;
@@ -45,6 +53,7 @@ void handle_sigint(int sig) {
 int main(int argc, char *argv[]) {
     mqd_t mq;
     struct timeval hour;
+    struct timespec deadline;
     struct sigaction action;
 
     /* Initialize the structure to zero before use. */
@@ -73,8 +82,13 @@ int main(int argc, char *argv[]) {
 
     while (keep_running) {
         gettimeofday(&hour, NULL);
-        if (mq_send(mq, (char *) &hour, sizeof(hour), 1) == -1) {
-            perror("mq_send");
+        clock_gettime(CLOCK_REALTIME, &deadline);
+        deadline.tv_sec += 1;
+        if (mq_timedsend(mq, (char *) &hour, sizeof(hour), 1, &deadline) == -1) {
+            if (errno == ETIMEDOUT || errno == EINTR) {
+                continue; /* not sent: test keep_running again */
+            }
+            perror("mq_timedsend");
             break;
         }
     }

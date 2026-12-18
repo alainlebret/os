@@ -60,7 +60,7 @@ This sub-section contains examples related to the use of shared memory for inter
 | `posix_shm_ping_pong.c` | Parent/child ping-pong synchronized by two anonymous semaphores placed in the segment (**Linux only**: `sem_init()` is not implemented on macOS) (course, chapter "Mémoire partagée") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_ping_pong.c) |
 
 
-# Signal Handling
+## Signal Handling
 
 This sub-section contains examples related to signal handling for interprocess communication in C. Below is a list of the source files with links to their content.
 
@@ -79,9 +79,9 @@ This sub-section contains examples related to signal handling for interprocess c
 | `signal_09.c`  | Sets up a signal handler with 3 arguments including `siginfo_t` | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_09.c)  |
 | `signal_kill_child.c` | The parent sends SIGUSR1 to its child with `kill()`; the default action kills the child (course, chapter "Signaux") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_kill_child.c)  |
 | `signal_sigsuspend.c` | Waits for SIGUSR1 without race condition: `sigprocmask()` + `sigsuspend()` and a `volatile sig_atomic_t` flag (course, chapter "Signaux") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_sigsuspend.c)  |
-| `daemon_double_fork.c` | Creates a daemon with the double fork technique and `setsid()`; stops on SIGTERM (course, chapter "Signaux", part "Démons") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/daemon_double_fork.c)  |
+| `daemon_double_fork.c` | Creates a daemon with the double fork technique and `setsid()`; stops on SIGTERM; a lock on the PID file prevents a second daemon (course, chapter "Signaux", part "Démons") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/daemon_double_fork.c)  |
 
-# Timer Handling
+## Timer Handling
 
 This sub-section contains examples related to timer handling for interprocess communication in C. Below is a list of the source files with links to their content.
 
@@ -91,9 +91,9 @@ This sub-section contains examples related to timer handling for interprocess co
 | `macosx_clock.c`  | Handles timer to create a clock (see [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_03.c))                                                | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/macosx_clock.c)  |
 | `posix_timer_tick.c`  | POSIX timer on `CLOCK_MONOTONIC` notifying SIGRTMIN: prints `tick` after 1.02 s, then every 500 ms (Linux) (course, chapter "Signaux", part "Minuteries POSIX") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/posix_timer_tick.c)  |
 
-# Sockets
+## Sockets
 
-This sub-section contains examples related to the use of sockets for network communication in C. Below is a list of the source files with links to their content.
+This sub-section contains examples related to the use of sockets for network communication in C. Below is a list of the source files with links to their content. The servers listen on 127.0.0.1: only programs of the same machine can connect to them (`INADDR_ANY` would open them to the whole network).
 
 | File Name             | Description | Link |
 |-----------------------|-------------|------|
@@ -104,12 +104,12 @@ This sub-section contains examples related to the use of sockets for network com
 | `resolve_name.c` | Demonstrates resolving a hostname to its IP address(es) using `getaddrinfo()` (formerly `testgethostbyname.c`: `gethostbyname()` is obsolete) | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/resolve_name.c) |
 | `echo_server_iterative.c` | Running example: iterative TCP echo server on port 5001 (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_iterative.c) |
 | `echo_server_concurrent.c` | Running example: concurrent TCP echo server (one child per client, children reaped on SIGCHLD) (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_concurrent.c) |
-| `echo_server_poll.c` | TCP echo server serving all its clients in a single process with `poll()` (course, chapter "Multiplexage des entrées/sorties") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_poll.c) |
-| `echo_client.c` | Running example: TCP client of the echo server, reads each echo up to the end of line (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_client.c) |
+| `echo_server_poll.c` | TCP echo server serving all its clients in a single process with `poll()` and non-blocking sockets: a client that does not read delays nobody else (course, chapter "Multiplexage des entrées/sorties") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_poll.c) |
+| `echo_client.c` | Running example: TCP client of the echo server, reads back exactly the number of bytes sent (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_client.c) |
 | `udp_echo_server.c` | Running example: UDP echo receiver on port 5001 (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/udp_echo_server.c) |
 | `udp_echo_client.c` | Running example: UDP sender that sends a datagram and displays its echo (course, chapter "Sockets") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/udp_echo_client.c) |
 
-# IPC/System V Messages
+## IPC/System V Messages
 
 This sub-section contains examples related to the use of IPC/System V message queues for interprocess communication in C. Below is a list of the source files with links to their content.
 

@@ -56,7 +56,9 @@ static void check(int err, const char *what) {
 void handle_signal(int sig) {
     (void) sig;  /* Mark sig as unused */
     int saved_errno = errno;   /* write() may modify errno */
-    write(STDOUT_FILENO, "Caught signal SIGINT\n", 21);
+    if (write(STDOUT_FILENO, "Caught signal SIGINT\n", 21) == -1) {
+        /* nothing to do: a handler cannot report this error */
+    }
     errno = saved_errno;
     stop_requested = 1;
 }

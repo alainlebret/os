@@ -4,7 +4,8 @@
 #
 # Runs the examples listed in tests/examples.txt (build them first with
 # `make` in exemplier/). Each one runs from its chapter directory, with
-# stdin from /dev/null and a time limit; it must end with exit status 0.
+# stdin from /dev/null and a time limit; it must end with exit status 0 and,
+# when the list gives an expected output, display a line that matches it.
 # Prints one line per example and exits with 1 if any of them failed.
 #
 # Usage: tests/run_examples.sh [seconds]   (default time limit: 20 s)
@@ -42,19 +43,31 @@ while read -r first rest; do
         fi
         read -r first rest <<<"$rest"
     fi
+    # "... => pattern": a line of the output must match it (grep -E)
+    pattern=
+    case $rest in
+        *" => "*)
+            pattern=${rest#*" => "}
+            rest=${rest%%" => "*}
+            ;;
+    esac
     dir=$first
     read -r program args <<<"$rest"
     args=${args//@TMP@/$tmp}
     # shellcheck disable=SC2086  # the arguments are split on purpose
     (cd "$dir" && "$timeout_cmd" -k 5 "$limit" "./bin/$program" $args </dev/null >"$log" 2>&1)
     status=$?
-    if [ "$status" -eq 0 ]; then
+    if [ "$status" -eq 0 ] && [ -n "$pattern" ] && ! grep -Eq -- "$pattern" "$log"; then
+        status=unexpected
+    fi
+    if [ "$status" = 0 ]; then
         echo "ok      $dir/$program $args"
         passed=$((passed + 1))
     else
         case $status in
             124) reason="time limit of $limit s" ;;
             137) reason="killed" ;;
+            unexpected) reason="no line of the output matches: $pattern" ;;
             *) reason="exit status $status" ;;
         esac
         echo "FAILED  $dir/$program $args ($reason)"

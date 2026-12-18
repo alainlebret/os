@@ -28,6 +28,7 @@
 #include <semaphore.h>
 #include <time.h>
 #include <signal.h>
+#include <errno.h>
 
 /**
  * @file color_writer.c
@@ -115,7 +116,13 @@ int main(void) {
         blue = random_int(0, 255);
 
         /* Format the color data as a string (e.g., "255,0,0" for red) */
-        sem_wait(semaphore);   /* Enter the critical section */
+        if (sem_wait(semaphore) == -1) { /* Enter the critical section */
+            if (errno == EINTR) {
+                continue; /* not entered: no write, no sem_post() */
+            }
+            perror("sem_wait");
+            break;
+        }
         snprintf(color_data, SHM_SIZE, "%d,%d,%d", red, green, blue);
         sem_post(semaphore);   /* Leave the critical section */
 

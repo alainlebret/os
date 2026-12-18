@@ -49,7 +49,9 @@ void sigint_handler(int signal) {
     const char msg[] = "SIGINT received, exiting.\n";
 
     (void) signal;
-    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+    if (write(STDOUT_FILENO, msg, sizeof(msg) - 1) == -1) {
+        _exit(EXIT_FAILURE);
+    }
     _exit(EXIT_SUCCESS);
 }
 

@@ -37,7 +37,7 @@ fi
 SOURCE_DIR="$1"
 if [ -d "$SOURCE_DIR" ]; then
     echo "Creating a tarball backup of $SOURCE_DIR"
-    if tar -czf "${BACKUP}" "$SOURCE_DIR"; then
+    if tar -czf "${BACKUP}" -- "$SOURCE_DIR"; then
         echo "Backup successfully created at ${BACKUP}"
     else
         echo "Failed to create backup."

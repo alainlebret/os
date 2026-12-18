@@ -1,8 +1,14 @@
 # Examples that the CI runs after `make`: each one must end by itself with
 # exit status 0, within the time limit, with no keyboard input (stdin is
-# /dev/null). Format: <chapter directory> <program> [arguments...]
+# /dev/null). Format:
+#     <chapter directory> <program> [arguments...] [=> <expected output>]
+# The expected output is an extended regular expression (grep -E) that one line
+# of the output must match. It is given when the result is always the same.
 # A line that starts with "linux:" runs on Linux only. @TMP@ is replaced by a
 # new empty directory, removed at the end.
+#
+# The echo servers and mkfifo_server are tested with their clients by
+# run_servers.sh, and some scripts of shell/ by run_shell.sh.
 #
 # Not listed, on purpose: programs that read the keyboard, wait for a signal
 # or for another program (servers, mkfifo and message queue readers, shared
@@ -11,23 +17,23 @@
 # show a failure on purpose (pipe_deadlock, signal_06, signal_08b...).
 
 process exec_variants
-process fork_memory
+process fork_memory => ^parent: x = 10$
 process launcher true
 process process_01
-process process_02
+process process_02 => ^Parent process .* ends with variable: 10$
 process process_04b
 process process_06a
-process process_07
+process process_07 => killed by signal 15$
 process test_thread
-process zombie
+process zombie => collected: exit code 7$
 
-files dup_01
+files dup_01 => hello from dup$
 files dup_02
-files dup_03
+files dup_03 => Hello from the child via a pipe!$
 files file_copy
 files file_create @TMP@/file_create.out
 files file_hexdump Makefile
-files fork_shared_offset
+files fork_shared_offset => ^def$
 files fs_block .
 
 memory memory_01
@@ -35,34 +41,34 @@ memory memory_06
 memory memory_07
 memory mmap1 Makefile
 memory mmap2 Makefile @TMP@/mmap2.out
-memory mmap_anonymous
-memory page_size
+memory mmap_anonymous => ^t\[0\] = 42, t\[1\] = 0$
+memory page_size => ^page size: [0-9]+ bytes$
 
 synchronization/semaphores posix_semaphore
-linux: synchronization/semaphores cnt_thread_semaphore
+linux: synchronization/semaphores cnt_thread_semaphore => ^cnt=200000000$
 linux: synchronization/semaphores prod_cons_3_semaphores
 synchronization/various cnt_fork
 synchronization/various cnt_thread
-synchronization/various cnt_thread_atomic
-synchronization/various cnt_thread_mutex
+synchronization/various cnt_thread_atomic => ^cnt=200000000$
+synchronization/various cnt_thread_mutex => ^cnt=200000000$
 synchronization/various prod_cons_conditions
 synchronization/various without_synchro
 
 interprocess/pipes anonymous_pipe_01
 interprocess/pipes anonymous_pipe_02
-interprocess/pipes pipe_supervisor
+interprocess/pipes pipe_supervisor => ^success: exit code 0
 interprocess/posix_messages message_sender
 interprocess/shared_memory mmap_buffer_03
 interprocess/shared_memory mmap_buffer_04
 interprocess/shared_memory posix_shm_creator
 interprocess/shared_memory posix_shm_fork_wait
-linux: interprocess/shared_memory posix_shm_ping_pong
+linux: interprocess/shared_memory posix_shm_ping_pong => ^parent: 1$
 interprocess/shared_memory posix_shm_simple_1
 interprocess/shared_memory posix_shm_simple_2
 interprocess/shared_memory posix_shm_spacebattle
 interprocess/shared_memory posix_shm_two_pages
 interprocess/shared_memory unix_shm_producer
-interprocess/signal signal_kill_child
+interprocess/signal signal_kill_child => killed by signal [0-9]+
 interprocess/unix_messages test_message
 
 interprocess/sockets resolve_name localhost
@@ -75,7 +81,7 @@ multiplexing select_01
 multiplexing select_02
 
 threads knowing_nbcores
-threads matrix_product_threads
+threads matrix_product_threads => results identical$
 threads pb_reentrant
 threads test_pthread
 threads thread_01
@@ -84,9 +90,9 @@ threads thread_02_withmutex
 threads thread_arg_pitfall
 threads thread_detached
 threads thread_hello
-threads thread_shared_variables
-threads thread_square
-threads thread_with_shm_and_mutex
+threads thread_shared_variables => \(svar=2\)$
+threads thread_square => ^49$
+threads thread_with_shm_and_mutex => ^20$
 threads timer_and_citizens
 threads without_pb_reentrant
 

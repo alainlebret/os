@@ -44,22 +44,17 @@
  * |  - initialized   |
  * |    variables     | x     = initialized static locals
  * |                  |
- * |                  | x     = 'edata'
- * |                  | x     = non-initialized static locals
+ * | ---------------  | x     = 'edata'
+ * |  - BSS: non      | x     = non-initialized globals
+ * |    initialized   |
+ * |    variables     | x     = non-initialized static locals
  * |                  |
- * | ---------------  |
- * |  - non           | x     = 'end'
- * |  initialized     | x     = non-initialized globals
- * |  variables       |
- * |                  |
- * |                  |
- * | ---------------  |
- * |  - heap for      | x     = pointed by 'int_ptr1'
- * |    dynamic       | x		= pointed by 'int_ptr2'
+ * +------------------+ x     = 'end'
+ * |  HEAP            | x     = pointed by 'int_ptr1'
+ * |  - dynamic       | x     = pointed by 'int_ptr2'
  * |    allocation    |
  * |                  |
- * |                  |
- * +------------------+ x     = end of data segment(s)
+ * +------------------+ x     = end of the heap
  *          |
  *          |
  *          V

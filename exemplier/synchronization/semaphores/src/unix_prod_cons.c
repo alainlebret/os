@@ -16,6 +16,7 @@
  * limitations under the License.
  */
 
+#include <errno.h>
 #include <signal.h>
 #include <sys/ipc.h>
 #include <sys/sem.h>
@@ -60,20 +61,25 @@ void handle_fatal_error(const char *msg) {
 }
 
 /**
- * Modifies the value of the specified System V semaphore.
+ * Adds delta to the value of the specified System V semaphore. A negative
+ * delta blocks the process while the value is too small.
  * @param sem The identifier of the set of semaphores
  * @param sem_num The index of the semaphore in the set
- * @param new_value The new value to associate to the semaphore
+ * @param delta The number to add: -1 for P(), 1 for V()
  */
-void modify_semaphore_value(semaphore_t sem, int sem_num, int new_value) {
+void modify_semaphore_value(semaphore_t sem, int sem_num, int delta) {
     struct sembuf sb[1];
 
     sb[0].sem_num = sem_num;
-    sb[0].sem_op = new_value;
+    sb[0].sem_op = delta;
     sb[0].sem_flg = 0;
 
-    if (semop(sem, sb, 1) != 0) {
-        handle_fatal_error("Error [semop()]");
+    /* A signal handler, or a stop followed by a resumption (Ctrl-Z, then fg),
+       interrupts semop() with EINTR, even with SA_RESTART: start again */
+    while (semop(sem, sb, 1) == -1) {
+        if (errno != EINTR) {
+            handle_fatal_error("Error [semop()]");
+        }
     }
 }
 

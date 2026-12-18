@@ -27,8 +27,16 @@
  *
  * This program demonstrates the memory layout of a process by printing the
  * addresses of the main function, another function, a local variable (stack),
- * and a dynamically allocated memory block (heap).
+ * and two dynamically allocated memory blocks.
+ *
+ * With glibc, malloc() takes a small block from the heap, but asks the kernel
+ * for a large one (128 KiB or more by default) with an anonymous mmap(): its
+ * address is outside the heap. Compare the two addresses with the [heap] line
+ * of /proc/<PID>/maps (see memory_04.c).
  */
+
+#define SMALL_SIZE 100UL          /* 100 bytes */
+#define LARGE_SIZE 100000000UL    /* 100 MB */
 
 void print_stack_location(void) {
     int stack_variable;
@@ -36,7 +44,8 @@ void print_stack_location(void) {
 }
 
 int main(void) {
-    void *heap_memory;
+    void *small_block;
+    void *large_block;
 
     /* ISO C forbids converting a function pointer directly to void *:
      * go through an integer type (uintptr_t) */
@@ -45,14 +54,19 @@ int main(void) {
     
     print_stack_location(); /* Function call to demonstrate stack location */
 
-    heap_memory = malloc(100000000UL); /* 100 MB */
-    if (heap_memory == NULL) {
+    small_block = malloc(SMALL_SIZE);
+    large_block = malloc(LARGE_SIZE);
+    if (small_block == NULL || large_block == NULL) {
         fprintf(stderr, "Failed to allocate memory.\n");
+        free(small_block);  /* free(NULL) does nothing */
+        free(large_block);
         return EXIT_FAILURE;
     }
 
-    printf("Location of heap allocated memory: %p\n", heap_memory);
+    printf("Location of small block (heap): %p\n", small_block);
+    printf("Location of large block (mmap() with glibc): %p\n", large_block);
 
-    free(heap_memory); /* Free the allocated memory */
+    free(small_block); /* Free the allocated memory */
+    free(large_block);
     return EXIT_SUCCESS;
 }

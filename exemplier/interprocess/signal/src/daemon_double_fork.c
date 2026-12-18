@@ -20,7 +20,7 @@
 #include <stdlib.h>    /* exit() */
 #include <string.h>    /* strlen() */
 #include <unistd.h>    /* fork(), setsid(), chdir(), dup2(), _exit() */
-#include <fcntl.h>     /* open() */
+#include <fcntl.h>     /* open(), fcntl() */
 #include <signal.h>    /* sigaction() */
 #include <time.h>      /* time() */
 #include <sys/types.h> /* pid_t */
@@ -38,12 +38,18 @@
  * 3. second fork(): the grandchild is not a session leader and can never
  *    reacquire a controlling terminal.
  *
- * The daemon then goes to "/", sets its umask, redirects the standard
- * descriptors to /dev/null and writes its PID in a file. It appends a line
- * to a log file every 5 seconds and stops cleanly on SIGTERM.
+ * The daemon then goes to "/", sets its umask, writes its PID in a file and
+ * redirects the standard descriptors to /dev/null. It appends a line to a log
+ * file every 5 seconds and stops cleanly on SIGTERM.
+ *
+ * Only one daemon at a time: it keeps a lock on the PID file during its whole
+ * life, and the kernel releases the lock when the process ends, even after a
+ * kill -9. A second launch finds the file locked and gives up.
  *
  * The PID file is written in /tmp so that the example runs without
- * privileges (a real daemon uses /run on Linux, /var/run elsewhere).
+ * privileges (a real daemon uses /run on Linux, /var/run elsewhere). Anybody
+ * can write in /tmp and these names are predictable: O_NOFOLLOW refuses a
+ * symbolic link planted there to make the daemon write into another file.
  * Today, systemd (Linux) or launchd (macOS) start services without any
  * double fork.
  *
@@ -72,35 +78,48 @@ static void handle_sigterm(int sig) {
 }
 
 /**
+ * @brief Displays the error message (perror), then exits.
+ */
+static void fail(const char *msg) {
+    perror(msg);
+    exit(EXIT_FAILURE);
+}
+
+/**
  * @brief Detaches the process from its terminal (double fork).
  */
 static void become_daemon(void) {
-    int fd;
     pid_t pid = fork();
 
     if (pid < 0)
-        exit(EXIT_FAILURE);   /* error */
+        fail("fork");
     if (pid > 0)
         _exit(EXIT_SUCCESS);  /* initial parent: end */
 
     if (setsid() == -1)       /* new session */
-        exit(EXIT_FAILURE);
+        fail("setsid");
 
     pid = fork();
     if (pid < 0)
-        exit(EXIT_FAILURE);   /* error */
+        fail("fork");
     if (pid > 0)
         _exit(EXIT_SUCCESS);  /* first child: end */
 
     /* beginning of the daemon */
     if (chdir("/") == -1)     /* do not block the unmounting of a filesystem */
-        exit(EXIT_FAILURE);
+        fail("chdir");
     umask(0);                 /* control the rights of created files */
+}
 
-    /* Standard descriptors redirected to /dev/null */
-    fd = open("/dev/null", O_RDWR);
+/**
+ * @brief Redirects the standard descriptors to /dev/null. Called last: until
+ * then, the error messages are still displayed on the terminal.
+ */
+static void redirect_standard_descriptors(void) {
+    int fd = open("/dev/null", O_RDWR);
+
     if (fd == -1)
-        exit(EXIT_FAILURE);
+        fail("/dev/null");
     dup2(fd, STDIN_FILENO);
     dup2(fd, STDOUT_FILENO);
     dup2(fd, STDERR_FILENO);
@@ -109,21 +128,25 @@ static void become_daemon(void) {
 }
 
 /**
- * @brief Writes the PID of the daemon in PID_FILE.
- * @return 0 on success, -1 on error.
+ * @brief Locks PID_FILE and writes the PID of the daemon in it. The file stays
+ * open (and locked) until the end of the process. Exits on error, or if
+ * another daemon holds the lock.
  */
-static int write_pid_file(void) {
+static void write_pid_file(void) {
+    struct flock lock = { .l_type = F_WRLCK, .l_whence = SEEK_SET };
     char line[32];
-    int fd = open(PID_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    /* No O_TRUNC: the file may belong to a running daemon */
+    int fd = open(PID_FILE, O_WRONLY | O_CREAT | O_NOFOLLOW, 0644);
 
     if (fd == -1)
-        return -1;
-    snprintf(line, sizeof(line), "%ld\n", (long) getpid());
-    if (write(fd, line, strlen(line)) == -1) {
-        close(fd);
-        return -1;
+        fail(PID_FILE);
+    if (fcntl(fd, F_SETLK, &lock) == -1) {
+        fprintf(stderr, "Daemon already running (see %s)\n", PID_FILE);
+        exit(EXIT_FAILURE);
     }
-    return close(fd);
+    snprintf(line, sizeof(line), "%ld\n", (long) getpid());
+    if (ftruncate(fd, 0) == -1 || write(fd, line, strlen(line)) == -1)
+        fail(PID_FILE);
 }
 
 int main(void) {
@@ -139,14 +162,15 @@ int main(void) {
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = 0;
     if (sigaction(SIGTERM, &sa, NULL) == -1)
-        exit(EXIT_FAILURE);
+        fail("sigaction");
 
-    if (write_pid_file() == -1)
-        exit(EXIT_FAILURE);
+    write_pid_file();
 
-    log_fd = open(LOG_FILE, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    log_fd = open(LOG_FILE, O_WRONLY | O_CREAT | O_APPEND | O_NOFOLLOW, 0644);
     if (log_fd == -1)
-        exit(EXIT_FAILURE);
+        fail(LOG_FILE);
+
+    redirect_standard_descriptors();
 
     /* Service loop: sleep() is interrupted by SIGTERM */
     while (!stop) {
@@ -158,9 +182,11 @@ int main(void) {
     }
 
     snprintf(line, sizeof(line), "daemon %ld stopped\n", (long) getpid());
-    (void) write(log_fd, line, strlen(line));
+    if (write(log_fd, line, strlen(line)) == -1) {
+        /* nothing to do: the daemon stops anyway */
+    }
     close(log_fd);
-    unlink(PID_FILE);
+    unlink(PID_FILE);         /* the lock is released when the process ends */
 
     return EXIT_SUCCESS;
 }

@@ -36,7 +36,7 @@ shift
 echo "Searching for files containing the word '$word'..."
 while [ $# -gt 0 ]; do
   if [ -f "$1" ] && [ -r "$1" ] && grep -q -F -w -- "${word}" "$1"; then
-    vim "$1"
+    vim -- "$1"    # --: a file name that starts with + or - is not an option
   else
     echo "Word '$word' not found or file '$1' cannot be read."
   fi

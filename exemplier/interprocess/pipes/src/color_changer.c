@@ -36,57 +36,91 @@
  * its background color to match the received color values, providing a 
  * dynamic visual display of colors. When receiving "FIN", it unlinks the 
  * pipe and terminates.
+ *
+ * GTK is not thread-safe: the widgets are only modified by the main thread.
+ * The reading thread hands each color over with g_idle_add(), and
+ * change_color() is then called by the main loop.
  */
 
 #define COLORPIPE "colorpipe"
 #define COLOR_NAME_SIZE 50
 
-typedef struct {
-    GtkWidget *window;
-    int pipe_fd;
-} ThreadData;
+/* Style of the window, modified by the main thread only */
+GtkCssProvider *provider;
 
-void set_window_color(gpointer user_data) {
-    ThreadData *thread_data;
-    GtkWidget *window;
-    int pipe_fd;
-    char color_name[COLOR_NAME_SIZE];
-    ssize_t bytes_read;
+/**
+ * Main thread: changes the background color of the window, then frees the
+ * name. An unknown color is reported and ignored.
+ */
+gboolean change_color(gpointer data) {
+    char *color_name = data;
+    GdkRGBA color;
 
-    thread_data = (ThreadData *) user_data;
-    window = thread_data->window;
-    pipe_fd = thread_data->pipe_fd;
-
-    while ((bytes_read = read(pipe_fd, color_name, sizeof(color_name))) > 0) {
-        color_name[bytes_read - 1] = '\0'; /* end the string (color_sender already sends the '\0') */
-
-        /* Quit when the received word is the keyword "FIN" */
-        if (strcmp(color_name, "FIN") == 0) {
-            break;
-        }
-
-        GdkRGBA color;
-        gdk_rgba_parse(&color, color_name);
-
-        /* Update the color for the main thread */
-        gdk_threads_enter();
-        gtk_widget_override_background_color(window, GTK_STATE_FLAG_NORMAL, &color);
-        gtk_widget_queue_draw(window);
-        gdk_threads_leave();
+    if (!gdk_rgba_parse(&color, color_name)) {
+        fprintf(stderr, "Unknown color: %s\n", color_name);
+    } else {
+        char *rgba = gdk_rgba_to_string(&color);
+        char *css = g_strdup_printf("window { background: %s; }", rgba);
+        gtk_css_provider_load_from_data(provider, css, -1, NULL);
+        g_free(css);
+        g_free(rgba);
     }
-
-    /* Close and remove the named pipe */
-    close(pipe_fd);
-    unlink(COLORPIPE);
-
-    /* Leave the GTK main loop */
-    gdk_threads_enter();
-    gtk_main_quit();
-    gdk_threads_leave();
+    g_free(color_name);
+    return G_SOURCE_REMOVE; /* called only once */
 }
 
-gpointer thread_func(gpointer user_data) {
-    set_window_color(user_data);
+/**
+ * Main thread: leaves the GTK main loop.
+ */
+gboolean quit(gpointer data) {
+    (void) data;
+    gtk_main_quit();
+    return G_SOURCE_REMOVE;
+}
+
+/**
+ * Reading thread: reads the color names until "FIN" or EOF.
+ *
+ * A pipe is a byte stream: a read() may return several names, or only a part
+ * of one. Each name ends with '\0' (see color_sender.c): the characters are
+ * kept until this mark.
+ */
+gpointer read_colors(gpointer data) {
+    char block[COLOR_NAME_SIZE];
+    char color_name[COLOR_NAME_SIZE];
+    size_t length = 0;
+    ssize_t bytes_read;
+    gboolean end = FALSE;
+
+    (void) data;
+    /* Blocks until color_sender opens the other end: not in the main thread,
+       so that the window is displayed meanwhile */
+    int pipe_fd = open(COLORPIPE, O_RDONLY);
+    if (pipe_fd == -1) {
+        perror("Error opening the pipe for reading");
+        exit(EXIT_FAILURE);
+    }
+
+    while (!end && (bytes_read = read(pipe_fd, block, sizeof(block))) > 0) {
+        for (ssize_t i = 0; i < bytes_read && !end; i++) {
+            if (block[i] != '\0') {
+                if (length < sizeof(color_name) - 1) {
+                    color_name[length++] = block[i];
+                }
+                continue;
+            }
+            color_name[length] = '\0'; /* end of a name */
+            length = 0;
+            if (strcmp(color_name, "FIN") == 0) {
+                end = TRUE;
+            } else {
+                g_idle_add(change_color, g_strdup(color_name));
+            }
+        }
+    }
+
+    close(pipe_fd);
+    g_idle_add(quit, NULL);
     return NULL;
 }
 
@@ -105,37 +139,24 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
 
-    int pipe_fd = open(COLORPIPE, O_RDONLY);
-    if (pipe_fd == -1) {
-        perror("Error opening the pipe for reading");
-        exit(EXIT_FAILURE);
-    }
-
-    ThreadData thread_data;
-    thread_data.window = window;
-    thread_data.pipe_fd = pipe_fd;
-
-    /* Initialize thread support for GTK */
-    if (!g_thread_supported()) {
-        g_thread_init(NULL);
-        gdk_threads_init();
-    }
-
-    gdk_threads_enter();
-
-    /* 
-	 * Create a thread that reads the color from the pipe, so that the main
-	 * thread is free for GTK.
-	 */
-    GThread *pipe_thread = g_thread_new("PipeThread", thread_func, &thread_data);
+    /* The background color is given by a style sheet */
+    provider = gtk_css_provider_new();
+    gtk_style_context_add_provider(gtk_widget_get_style_context(window),
+                                   GTK_STYLE_PROVIDER(provider),
+                                   GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
     gtk_widget_show_all(window);
 
-    gdk_threads_leave();
+    /*
+     * Create a thread that reads the colors from the pipe, so that the main
+     * thread is free for GTK.
+     */
+    g_thread_unref(g_thread_new("PipeThread", read_colors, NULL));
 
     gtk_main();
 
-    g_thread_unref(pipe_thread);
+    /* "FIN" received or window closed: remove the named pipe */
+    unlink(COLORPIPE);
 
     return EXIT_SUCCESS;
 }

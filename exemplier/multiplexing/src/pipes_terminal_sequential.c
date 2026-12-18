@@ -73,16 +73,31 @@ void producer(int pipe_fd[2], const char *name, int delay) {
 }
 
 /**
+ * @brief Writes the n bytes of buf: write() may write only a part of them.
+ * @return 0, or -1 on error.
+ */
+int write_all(int fd, const char *buf, size_t n) {
+    size_t done = 0;
+
+    while (done < n) {
+        ssize_t written = write(fd, buf + done, n - done);
+        if (written == -1) {
+            return -1;
+        }
+        done += written;
+    }
+    return 0;
+}
+
+/**
  * @brief Reads fd once and copies what was read to the standard output.
  * @return 0 on EOF, -1 on error, otherwise the number of bytes read.
  */
 ssize_t copy_once(int fd) {
     char buf[256];
     ssize_t n = read(fd, buf, sizeof buf);
-    if (n > 0) {
-        if (write(STDOUT_FILENO, buf, n) == -1) {
-            return -1;
-        }
+    if (n > 0 && write_all(STDOUT_FILENO, buf, (size_t) n) == -1) {
+        return -1;
     }
     return n;
 }

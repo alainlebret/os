@@ -41,7 +41,9 @@ void handle_signal(int sig) {
        needed: nothing is left half-done in main(). */
     const char msg[] = "\nSignal received, exiting now...\n";
     (void) sig;
-    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+    if (write(STDOUT_FILENO, msg, sizeof(msg) - 1) == -1) {
+        _exit(EXIT_FAILURE);
+    }
     _exit(EXIT_SUCCESS);
 }
 

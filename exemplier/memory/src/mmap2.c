@@ -47,6 +47,17 @@ long get_file_size(const char *filename) {
     return (long) st.st_size;
 }
 
+/**
+ * Tell whether two names designate the same file: same device, same inode.
+ */
+int is_same_file(const char *name1, const char *name2) {
+    struct stat st1;
+    struct stat st2;
+
+    return stat(name1, &st1) == 0 && stat(name2, &st2) == 0 &&
+           st1.st_dev == st2.st_dev && st1.st_ino == st2.st_ino;
+}
+
 int main(int argc, char *argv[]) {
     int fdin;
     int fdout;
@@ -63,6 +74,12 @@ int main(int argc, char *argv[]) {
 
     if (file_size == 0) {  /* an empty file cannot be mapped (EINVAL) */
         fprintf(stderr, "%s: empty file\n", argv[1]);
+        exit(EXIT_FAILURE);
+    }
+
+    /* Like cp: opening the source itself with O_TRUNC would empty it */
+    if (is_same_file(argv[1], argv[2])) {
+        fprintf(stderr, "%s and %s are the same file\n", argv[1], argv[2]);
         exit(EXIT_FAILURE);
     }
 

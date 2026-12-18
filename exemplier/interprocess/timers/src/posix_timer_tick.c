@@ -56,7 +56,9 @@ static void handler(int sig) {
     (void) sig;
     const char msg[] = "tick\n";
     int saved_errno = errno; /* write() may change errno: restore it for main() */
-    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+    if (write(STDOUT_FILENO, msg, sizeof(msg) - 1) == -1) {
+        /* nothing to do: a handler cannot report this error */
+    }
     errno = saved_errno;
 }
 

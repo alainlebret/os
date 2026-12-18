@@ -23,6 +23,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 
 /**
  * @file unix_semaphore.c
@@ -34,6 +36,8 @@
  * (V), destroy the semaphore (X), or quit the program (Q).
  * Run it in two terminals with the same key: the first one creates the
  * semaphore with the value 0, the second one opens it without resetting it.
+ * The key is a positive integer: 0 is IPC_PRIVATE, which would create a
+ * different semaphore in each terminal.
  *
  * @author Alain Lebret
  * @author Michel Billaud <michel.billaud@labri.fr>
@@ -91,19 +95,24 @@ void destroy_semaphore(semaphore_t sem) {
 }
 
 /**
- * Modifies the value of the specified System V semaphore.
+ * Adds delta to the value of the specified System V semaphore. A negative
+ * delta blocks the process while the value is too small.
  * @param sem The identifier of the semaphore
- * @param new_value The new value to associate to the semaphore
+ * @param delta The number to add: -1 for P(), 1 for V()
  */
-void modify_semaphore_value(semaphore_t sem, int new_value) {
+void modify_semaphore_value(semaphore_t sem, int delta) {
     struct sembuf sb[1];
 
     sb[0].sem_num = 0;
-    sb[0].sem_op = new_value;
+    sb[0].sem_op = delta;
     sb[0].sem_flg = 0;
 
-    if (semop(sem, sb, 1) != 0)
-        handle_fatal_error("Error [semop()]");
+    /* A signal handler, or a stop followed by a resumption (Ctrl-Z, then fg),
+       interrupts semop() with EINTR, even with SA_RESTART: start again */
+    while (semop(sem, sb, 1) == -1) {
+        if (errno != EINTR)
+            handle_fatal_error("Error [semop()]");
+    }
 }
 
 /**
@@ -122,6 +131,24 @@ void V(semaphore_t sem) {
     modify_semaphore_value(sem, 1);
 }
 
+/**
+ * Converts the argument of the program into a key.
+ * @return The key, between 1 and INT_MAX; exits if the text is not valid.
+ */
+key_t read_key(const char *text) {
+    char *end;
+    long value;
+
+    errno = 0;
+    value = strtol(text, &end, 10);
+    if (end == text || *end != '\0' || errno == ERANGE
+        || value < 1 || value > INT_MAX) {
+        fprintf(stderr, "The key must be an integer between 1 and %d\n", INT_MAX);
+        exit(EXIT_FAILURE);
+    }
+    return (key_t) value;
+}
+
 int main(int argc, char *argv[]) {
     semaphore_t sem;
     key_t key;
@@ -131,7 +158,7 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Usage: %s key\n", argv[0]);
         exit(EXIT_FAILURE);
     }
-    key = atoi(argv[1]);
+    key = read_key(argv[1]);
     sem = create_semaphore(key);
 
     while (1) {

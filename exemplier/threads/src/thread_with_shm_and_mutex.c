@@ -20,14 +20,16 @@
 #include <stdlib.h>
 #include <string.h>  /* strerror() */
 #include <pthread.h>
-#include <unistd.h>
+#include <time.h>    /* nanosleep() */
 
 /**
  * @file thread_with_shm_and_mutex.c
  *
  * A simple program that creates 4 producer threads and 1 consumer. They all
- * share a memory using a mutex. When the producers are finished, the main
- * thread sets producers_done and the consumer stops once the buffer is empty.
+ * share a memory using a mutex. Each producer deposits VALUES values: when the
+ * memory is full, it tries again later, so that no value is lost. When the
+ * producers are finished, the main thread sets producers_done and the consumer
+ * stops once the buffer is empty.
  *
  * Note: the threads test memory.state in a loop (active polling). A
  * condition variable avoids this wasted time: see thread_with_conditions.c.
@@ -37,7 +39,7 @@
 
 #define BUFFER_SPACE 0
 #define BUFFER_FULL 1
-#define ITERATIONS 100000
+#define VALUES 5 /* number of values deposited by each producer */
 
 pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -60,6 +62,14 @@ static void check(int err, const char *what) {
 }
 
 /**
+ * Short pause, always outside the mutex: the other threads can take it.
+ */
+void pause_ms(long ms) {
+    struct timespec delay = {0, ms * 1000000L};
+    nanosleep(&delay, NULL);
+}
+
+/**
  * Consumer task that reads the shared memory.
  */
 void *consume(void *pv) {
@@ -76,7 +86,7 @@ void *consume(void *pv) {
             finished = 1; /* buffer empty and nothing more will come */
         }
         pthread_mutex_unlock(&mutex);
-        sleep(1);
+        pause_ms(100);
     }
     return NULL;
 }
@@ -86,17 +96,18 @@ void *consume(void *pv) {
  */
 void *produce(void *pv) {
     (void) pv; /* Deactivate warning */
-    int i = 0;
+    int deposited = 0;
 
-    while (i++ < ITERATIONS) {
+    while (deposited < VALUES) {
         pthread_mutex_lock(&mutex);
         if (memory.state == BUFFER_SPACE) {
             /* doing some stuff */
             memory.state = BUFFER_FULL;
             memory.value = memory.value + 1;
+            deposited++;
         }
         pthread_mutex_unlock(&mutex);
-        /* sleep(1); */
+        pause_ms(10);
     }
     pthread_exit(NULL);
 }

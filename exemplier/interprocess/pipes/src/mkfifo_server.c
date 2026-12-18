@@ -21,6 +21,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <string.h>
+#include <limits.h>  /* INT_MIN, INT_MAX */
 #include <sys/types.h>
 #include <sys/stat.h>
 
@@ -37,6 +38,8 @@
 
 #define QUESTION "cli2serv"
 #define RESPONSE "serv2cli"
+#define QUERY_SIZE 32      /* '\n' and '\0' included; same value in mkfifo_client.c */
+#define RESPONSE_SIZE 32   /* same value in mkfifo_client.c */
 /* SECURITY NOTE: predictable FIFO names in shared directories are vulnerable to local attacks.
  * Production code should use private directories, strict permissions, and peer validation. */
 
@@ -92,15 +95,15 @@ int main(void) {
 }
 
 void manage_server(int fdr, int fdq) {
-    int operand1, operand2, result = 0;
+    long long operand1, operand2, result = 0;
     const char *error;
     char operator;
-    char question[11];
-    char response[11];
+    char question[QUERY_SIZE];
+    char response[RESPONSE_SIZE];
     ssize_t bytes_read, bytes_written;
 
     while (1) {
-        bytes_read = read(fdq, question, 10);
+        bytes_read = read(fdq, question, sizeof(question) - 1);
         if (bytes_read == -1) {
             perror("Error reading from pipe");
             break;
@@ -119,9 +122,14 @@ void manage_server(int fdr, int fdq) {
         }
 
         /* SECURITY NOTE: parse the operator as a char to avoid writing a string
-         * into one-byte storage. In production, also validate input length/range. */
-        if (sscanf(question, "%d %c %d", &operand1, &operator, &operand2) < 3) {
+         * into one-byte storage. The operands are limited to the range of an int:
+         * the result then always fits in a long long. %11lld reads at most 11
+         * characters, enough for any int. */
+        if (sscanf(question, "%11lld %c %11lld", &operand1, &operator, &operand2) < 3) {
             snprintf(response, sizeof(response), "Error");
+        } else if (operand1 < INT_MIN || operand1 > INT_MAX ||
+                   operand2 < INT_MIN || operand2 > INT_MAX) {
+            snprintf(response, sizeof(response), "Out of range");
         } else {
             error = NULL;
             switch (operator) {
@@ -150,7 +158,7 @@ void manage_server(int fdr, int fdq) {
             if (error != NULL) {
                 snprintf(response, sizeof(response), "%s", error);
             } else {
-                snprintf(response, sizeof(response), "%d", result);
+                snprintf(response, sizeof(response), "%lld", result);
             }
         }
 

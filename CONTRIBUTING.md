@@ -15,15 +15,17 @@ obtenu, copié tel quel.
 3. Le code se compile sans avertissement : `make` dans le dossier du chapitre
    (`-Wall -Wextra -pedantic -std=c11`) ; pour Rust, `cargo fmt --check` et
    `cargo clippy -- -D warnings` dans `exemplier-rust/` ; pour les scripts,
-   `shellcheck`.
+   `shellcheck`. La CI refuse tout avertissement sous Linux.
 4. Un nouvel exemple est ajouté au tableau du chapitre, dans `README.md`
    (anglais) et `README.fr.md` (français) : il apparaît alors aussi sur le
    [site](https://alainlebret.com/os/fr/). S'il se termine seul, sans
-   clavier, il est aussi ajouté à `exemplier/tests/examples.txt`.
+   clavier, il est aussi ajouté à `exemplier/tests/examples.txt`, avec la
+   sortie attendue si elle est toujours la même.
 5. Ouvrez une pull request : la CI compile tout sous Linux et macOS, puis
    lance les exemples de `exemplier/tests/examples.txt`, aussi avec
-   AddressSanitizer et UBSan (`exemplier/tests/run_examples.sh` les lance en
-   local, après `make`).
+   AddressSanitizer et UBSan. Les mêmes essais se lancent en local, après
+   `make`, avec les scripts de `exemplier/tests/` : `run_examples.sh`,
+   `run_servers.sh` (serveurs et clients) et `run_shell.sh` (scripts).
 
 -----
 
@@ -41,12 +43,14 @@ system, the commands you ran and the message you got, copied as is.
 3. The code builds without warnings: `make` in the chapter directory
    (`-Wall -Wextra -pedantic -std=c11`); for Rust, `cargo fmt --check` and
    `cargo clippy -- -D warnings` in `exemplier-rust/`; for scripts,
-   `shellcheck`.
+   `shellcheck`. The CI refuses any warning on Linux.
 4. A new example is added to the table of its chapter, in `README.md`
    (English) and `README.fr.md` (French): it then also shows on the
    [website](https://alainlebret.com/os/). If it ends by itself,
-   without the keyboard, it is also added to `exemplier/tests/examples.txt`.
+   without the keyboard, it is also added to `exemplier/tests/examples.txt`,
+   with the expected output if it is always the same.
 5. Open a pull request: the CI builds everything on Linux and macOS, then
    runs the examples of `exemplier/tests/examples.txt`, also with
-   AddressSanitizer and UBSan (`exemplier/tests/run_examples.sh` runs them
-   locally, after `make`).
+   AddressSanitizer and UBSan. The same tests run locally, after `make`, with
+   the scripts of `exemplier/tests/`: `run_examples.sh`, `run_servers.sh`
+   (servers and clients) and `run_shell.sh` (scripts).

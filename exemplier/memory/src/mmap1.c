@@ -49,6 +49,23 @@ long get_file_size(int fd) {
     return st.st_size;
 }
 
+/**
+ * @brief Writes the n bytes of buf: write() may write only a part of them.
+ * @return 0, or -1 on error.
+ */
+int write_all(int fd, const char *buf, size_t n) {
+    size_t done = 0;
+
+    while (done < n) {
+        ssize_t written = write(fd, buf + done, n - done);
+        if (written == -1) {
+            return -1;
+        }
+        done += written;
+    }
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     if (argc != 2) {
         fprintf(stderr, "Usage: %s <file>\n", argv[0]);
@@ -74,7 +91,7 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
 
-    if (write(TERMINAL, mapping, file_size) == -1) {
+    if (write_all(TERMINAL, mapping, (size_t) file_size) == -1) {
         perror("Error using write()");
         munmap(mapping, file_size);
         close(fd);

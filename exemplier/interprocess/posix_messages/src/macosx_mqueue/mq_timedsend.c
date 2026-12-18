@@ -1,4 +1,16 @@
+/*
+ * Emulation of the POSIX message queues for macOS.
+ *
+ * From posix-macos-addons by Stanislav Pankevich (Apache License 2.0):
+ *     https://github.com/stanislaw/posix-macos-addons
+ * adapted from the code of W. Richard Stevens, "UNIX Network Programming,
+ * Volume 2: Interprocess Communications".
+ *
+ * This file has been modified for this repository: see README.md in
+ * src/macosx_mqueue.
+ */
 #include "macosx/logger.h"
+#include "macosx/mqueue-internal.h"
 #include "macosx/mqueue.h"
 
 #include <errno.h>
@@ -59,15 +71,7 @@ int mq_timedsend(mqd_t mqd, const char *ptr, size_t len, unsigned prio,
         }
         /* wait for room for one message on the queue */
         while (attr->mq_curmsgs >= attr->mq_maxmsg) {
-            int wait_result = pthread_cond_timedwait(&mqhdr->mqh_wait,
-                                                     &mqhdr->mqh_lock,
-                                                     abs_timeout);
-
-            /* Only ETIMEDOUT ends the wait. On macOS, a process-shared
-             * condition variable waited on from two processes that map the
-             * queue at different addresses returns EINVAL at once: the wait
-             * then degrades into active polling, but remains correct. */
-            if (wait_result == ETIMEDOUT) {
+            if (mq_wait(mqhdr, abs_timeout) == ETIMEDOUT) {
                 errno = ETIMEDOUT;
                 goto err;
             }

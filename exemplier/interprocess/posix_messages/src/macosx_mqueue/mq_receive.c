@@ -1,4 +1,16 @@
+/*
+ * Emulation of the POSIX message queues for macOS.
+ *
+ * From posix-macos-addons by Stanislav Pankevich (Apache License 2.0):
+ *     https://github.com/stanislaw/posix-macos-addons
+ * adapted from the code of W. Richard Stevens, "UNIX Network Programming,
+ * Volume 2: Interprocess Communications".
+ *
+ * This file has been modified for this repository: see README.md in
+ * src/macosx_mqueue.
+ */
 #include "macosx/logger.h"
+#include "macosx/mqueue-internal.h"
 #include "macosx/mqueue.h"
 
 #include <errno.h>
@@ -41,10 +53,8 @@ ssize_t mq_receive(mqd_t mqd, char *ptr, size_t maxlen, unsigned int *priop) {
         }
         /* wait for a message to be placed onto queue */
         mqhdr->mqh_nwait++;
-        /* may return EINVAL at once between two processes on macOS (see
-         * mq_timedreceive.c): the loop then polls actively */
         while (attr->mq_curmsgs == 0)
-            pthread_cond_wait(&mqhdr->mqh_wait, &mqhdr->mqh_lock);
+            mq_wait(mqhdr, NULL);
         mqhdr->mqh_nwait--;
     }
 

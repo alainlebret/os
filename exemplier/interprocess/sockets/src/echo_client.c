@@ -19,6 +19,7 @@
 #include <stdio.h>      /* fgets(), printf(), fprintf(), perror() */
 #include <stdlib.h>     /* exit() */
 #include <string.h>     /* memset(), strlen() */
+#include <errno.h>      /* errno, EINTR */
 #include <signal.h>     /* signal(), SIGPIPE */
 #include <unistd.h>     /* read(), write(), close() */
 #include <arpa/inet.h>  /* htons(), inet_pton() */
@@ -33,13 +34,12 @@
  * serveur" and "Le client attend un écho de la même taille".
  *
  * The client sends each line read on the standard input to the server,
- * reads the echo up to '\n' and displays it. Ctrl-D closes the connection:
- * the server reads EOF.
+ * reads an echo of the same length and displays it. Ctrl-D closes the
+ * connection: the server reads EOF.
  *
  * Key points:
- *   - the answer is read up to '\n', not in a single read(): TCP is a byte
- *     stream;
- *   - read_line() makes one system call per byte: simple, but slow;
+ *   - the echo is not read with a single read(): TCP is a byte stream, so
+ *     read_all() continues until all the bytes sent have come back;
  *   - with a host name rather than an address, use getaddrinfo() (slide
  *     "Complément -- résoudre un nom et essayer les adresses").
  * The port can be changed at compile time: -DPORT=5002.
@@ -81,28 +81,31 @@ ssize_t send_all(int fd, const char *buf, size_t n) {
 }
 
 /**
- * @brief Reads up to '\n' included.
- * @return The length of the line, 0 on immediate EOF.
+ * @brief Reads exactly count bytes, unless the connection is closed before.
+ * @return The number of bytes read (less than count on EOF), or -1 on error.
  */
-size_t read_line(int fd, char *buf, size_t max) {
-    size_t i = 0;
-    char c;
-    while (i < max - 1) {
-        if (read(fd, &c, 1) != 1) {
-            break;             /* EOF or error */
+ssize_t read_all(int fd, char *buf, size_t count) {
+    size_t total = 0;
+    while (total < count) {
+        ssize_t n = read(fd, buf + total, count - total);
+        if (n == -1 && errno == EINTR) {
+            continue;
         }
-        buf[i++] = c;
-        if (c == '\n') {
-            break;
+        if (n == -1) {
+            return -1;
         }
+        if (n == 0) {
+            break;             /* EOF */
+        }
+        total += n;
     }
-    buf[i] = '\0';
-    return i;
+    return total;
 }
 
 int main(int argc, char *argv[]) {
     struct sockaddr_in srv;
     char line[512];
+    char reply[sizeof line];
 
     if (argc != 2) {
         fprintf(stderr, "Usage: %s ip\n", argv[0]);
@@ -125,13 +128,19 @@ int main(int argc, char *argv[]) {
     signal(SIGPIPE, SIG_IGN);      /* server left: EPIPE */
 
     while (fgets(line, sizeof line, stdin) != NULL) {
-        if (send_all(fd, line, strlen(line)) == -1) {
-            break;                 /* server left */
+        size_t len = strlen(line);
+        if (send_all(fd, line, len) == -1) {
+            fail("send");
         }
-        if (read_line(fd, line, sizeof line) == 0) {
-            break;                 /* server left */
+        ssize_t n = read_all(fd, reply, len);
+        if (n == -1) {
+            fail("read");
         }
-        printf("echo: %s", line);
+        if ((size_t) n != len) {   /* EOF before the end: server left */
+            fprintf(stderr, "Incomplete echo\n");
+            exit(EXIT_FAILURE);
+        }
+        printf("echo: %.*s", (int) n, reply);    /* no final '\0' in reply */
     }
     close(fd);                     /* EOF for the server */
 

@@ -41,7 +41,9 @@ void handle_signal(int sig) {
     /* Only async-signal-safe functions here: write() and _exit() */
     const char msg[] = "\nSignal received, exiting now...\n";
     (void) sig;
-    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+    if (write(STDOUT_FILENO, msg, sizeof(msg) - 1) == -1) {
+        _exit(EXIT_FAILURE);
+    }
     _exit(EXIT_SUCCESS);
 }
 

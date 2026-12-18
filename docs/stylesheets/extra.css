@@ -1,0 +1,10 @@
+/* Links in the text: underlined, so that they do not differ from the text by
+   their color only. The line numbers of the code are links too: left as is. */
+.md-typeset :is(p, li, td, th) a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.md-typeset .highlight a {
+  text-decoration: none;
+}

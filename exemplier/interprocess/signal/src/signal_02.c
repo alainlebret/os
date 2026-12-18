@@ -40,7 +40,9 @@ void handle_alarm(int signal) {
     const char msg[] = "\nToo late!\n";
 
     if (signal == SIGALRM) {
-        write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+        if (write(STDOUT_FILENO, msg, sizeof(msg) - 1) == -1) {
+            /* nothing to do: a handler cannot report this error */
+        }
         _exit(EXIT_FAILURE);
     }
 }

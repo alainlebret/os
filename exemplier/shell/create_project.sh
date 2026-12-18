@@ -52,12 +52,10 @@ DEFAULT_DOC_PATH="doc"
 DEFAULT_LIBS="-lm"
 DEFAULT_EXEC="prog.exe"
 
-# Example of a directory configuration array
-# Used by initialize_rep()
-DEFAULT_DIR_STRUCTURE=("bin" "bin/tests" "${DEFAULT_DOC_PATH}" "etc" "${DEFAULT_HEADER_PATH}" "lib" "src" "tests")
-
-# Errors are shown on screen and also kept in this log file
-LOG_FILE=/tmp/create_project.log
+# Errors are shown on screen and also kept in this log file. It is in the home
+# directory of the user: a fixed name in /tmp could be taken by somebody else.
+LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/create_project.log"
+mkdir -p "$(dirname "$LOG_FILE")"
 
 
 # Fatal error: displays the message (screen and log file), then exits.
@@ -88,28 +86,30 @@ function help() {
 } 
 
 # Initializes the project repository.
-# Creates a new directory structure based on the selected project template.
+# Creates the directory structure of the project.
 # Globals:
 #   DEFAULT_PROJECT_PATH
+#   DEFAULT_HEADER_PATH, DEFAULT_DOC_PATH - Directories chosen by the user.
 # Arguments:
 #   None
 # Returns:
 #   0 if successful, 1 if the project already exists or fails to create directories.
 function initialize_rep() {
-    if [ ! -e "$DEFAULT_PROJECT_PATH" ]; then
-       if ! mkdir "$DEFAULT_PROJECT_PATH"; then
-          warn "La création du dossier pour le projet a échoué."
-          return 1
-       fi
-       for dir in "${DEFAULT_DIR_STRUCTURE[@]}"; do
-          mkdir -p "$DEFAULT_PROJECT_PATH/$dir"
-		  touch "$DEFAULT_PROJECT_PATH/$dir/.gitkeep"
-       done
-       return 0
-    else
-       warn "Le projet existe déjà"
-       return 1
- fi
+   # The list is built here, once the user has chosen the header directory
+   local directories=("bin" "bin/tests" "$DEFAULT_DOC_PATH" "etc" "$DEFAULT_HEADER_PATH" "lib" "src" "tests")
+
+   if [ -e "$DEFAULT_PROJECT_PATH" ]; then
+      warn "Le projet existe déjà"
+      return 1
+   fi
+   if ! mkdir "$DEFAULT_PROJECT_PATH"; then
+      warn "La création du dossier pour le projet a échoué."
+      return 1
+   fi
+   for dir in "${directories[@]}"; do
+      mkdir -p "$DEFAULT_PROJECT_PATH/$dir" &&
+      touch "$DEFAULT_PROJECT_PATH/$dir/.gitkeep" || return 1
+   done
 }
 
 
@@ -121,6 +121,7 @@ function initialize_rep() {
 # Usage:
 #   create_README
 function create_README() {
+   # The backquotes are escaped: in a here-document, they run a command
    cat > "$DEFAULT_PROJECT_PATH/README.md"<<EOF
 # Project $DEFAULT_PROJECT_PATH
 ## Description
@@ -131,9 +132,9 @@ A complete description of the project...
 
 A complete description of its installation...
 
-```
+\`\`\`
 make ...
-```
+\`\`\`
 
 ## Usage 
 
@@ -212,7 +213,7 @@ LDFLAGS  = -L ./lib ${DEFAULT_LIBS}
 all: ./bin/${DEFAULT_EXEC}
 
 ./bin/${DEFAULT_EXEC}: ./src/main.o # And others .o
-	\$(CC) \$< -o \$@ \$(LDFLAGS)
+	\$(CC) \$^ -o \$@ \$(LDFLAGS)
 
 ./src/%.o: ./src/%.c
 	\$(CC) \$(CPPFLAGS) \$(CFLAGS) -c \$< -o \$@
@@ -270,7 +271,8 @@ function create_Doxyfile() {
    cat > "$DEFAULT_PROJECT_PATH/doc/Doxyfile"<<EOF
 PROJECT_NAME = "$DEFAULT_PROJECT_PATH"
 OUTPUT_DIRECTORY = $DEFAULT_DOC_PATH
-FILE_PATTERNS = $DEFAULT_HEADER_PATH/*.h src/*.c
+INPUT = src $DEFAULT_HEADER_PATH
+FILE_PATTERNS = *.c *.h
 GENERATE_HTML = YES
 GENERATE_LATEX = NO
 GENERATE_RTF = NO
@@ -321,31 +323,50 @@ function validate_project_path() {
     return 0
 }
 
-# Interactive function to create a new C project.
-# Prompts the user for the project name and initializes the project structure.
+# Builds a new project: asks for its options, then creates its directories and
+# its files. The project becomes the current one only if it has been created.
 # Globals:
 #   DEFAULT_PROJECT_PATH - The path of the project directory.
+# Arguments:
+#   $1 - The name of the project (already validated).
+# Returns:
+#   0 if successful, 1 otherwise.
+# Usage:
+#   build_project "example_project"
+function build_project() {
+   local previous="$DEFAULT_PROJECT_PATH"
+
+   customize_makefile
+   DEFAULT_PROJECT_PATH="$1"
+   if ! { initialize_rep && create_README && create_main &&
+          create_Makefile && create_Doxyfile; }; then
+      warn "Le projet $1 n'a pas été créé correctement."
+      DEFAULT_PROJECT_PATH="$previous"
+      return 1
+   fi
+   copy_minunit   # optional: the project is usable without MinUnit
+   echo "Projet $1 créé."
+}
+
+# Interactive function to create a new C project.
+# Prompts the user for the project name and initializes the project structure.
 # Arguments:
 #   None
 # Usage:
 #   create_project
 function create_project() {
+   local name
+
    echo "Entrer le nom du nouveau projet :"
-   read -r DEFAULT_PROJECT_PATH
-   if ! validate_project_path "$DEFAULT_PROJECT_PATH"; then
-       return 1
+   read -r name
+   if ! validate_project_path "$name"; then
+      return 1
    fi
-   initialize_rep
-   if [ "$?" == 0 ] 
-   then
-      create_README
-      create_main
-      customize_makefile
-      create_Makefile
-	  create_Doxyfile
-	  copy_minunit
-      echo "Projet $(basename "$DEFAULT_PROJECT_PATH") créé."
+   if [ -e "$name" ]; then
+      warn "Le projet existe déjà"
+      return 1
    fi
+   build_project "$name"
 }
 
 # Opens an existing project or creates it if it doesn't exist.
@@ -357,38 +378,24 @@ function create_project() {
 # Usage:
 #   open_project
 function open_project() {
+   local name
+
    echo "Entrer le nom du projet à ouvrir :"
-   read -r DEFAULT_PROJECT_PATH
+   read -r name
    # Only a simple name: never ".", "..", or a path such as ~/Documents
-   if ! validate_project_path "$DEFAULT_PROJECT_PATH"; then
-      DEFAULT_PROJECT_PATH=""
+   if ! validate_project_path "$name"; then
       return 1
    fi
-   if [ ! -e "$DEFAULT_PROJECT_PATH" ] 
-   then
+   if [ ! -e "$name" ]; then
       echo "Projet inexistant. Il va être créé."
-      initialize_rep
-      if [ "$?" == 0 ] 
-      then
-         create_README
-         create_main
-         customize_makefile
-         create_Makefile
-   	     create_Doxyfile
-   	     copy_minunit
-      fi
-      echo "Projet $(basename "$DEFAULT_PROJECT_PATH") créé."
-      return 0
-   else 
-      if [ ! -d "$DEFAULT_PROJECT_PATH" ] 
-      then 
-         echo "Un fichier porte déjà ce nom."
-         DEFAULT_PROJECT_PATH=""
-         return 10
-      else
-         echo "Projet ouvert."	      
-      fi
-fi
+      build_project "$name"
+   elif [ ! -d "$name" ]; then
+      echo "Un fichier porte déjà ce nom."
+      return 10
+   else
+      DEFAULT_PROJECT_PATH="$name"
+      echo "Projet ouvert."
+   fi
 }
 
 # Creates a compressed archive of the current project.
@@ -404,13 +411,18 @@ function create_archive() {
    author2=$( echo "$AUTHOR2" | cut -f2 -d' ' )
    currentdate=$( date +%d-%m-%Y-%H-%M )
    
-   if [ -n "$DEFAULT_PROJECT_PATH" ]; then
-      cd "${DEFAULT_PROJECT_PATH}" || return ; make distclean; cd .. ;   
-      tar czf "$DEFAULT_PROJECT_PATH-$author1-$author2-$currentdate.tgz" "$(basename "$DEFAULT_PROJECT_PATH")"
-   else
-      error "Projet courant inexistant !" "create_archive()"
+   if [ -z "$DEFAULT_PROJECT_PATH" ]; then
+      warn "Aucun projet ouvert."
+      return 1
    fi
-   echo "Archive du projet courant créée."
+   make -C "$DEFAULT_PROJECT_PATH" distclean ||
+      warn "Le nettoyage avant l'archivage a échoué."
+   if tar czf "$DEFAULT_PROJECT_PATH-$author1-$author2-$currentdate.tgz" "$DEFAULT_PROJECT_PATH"; then
+      echo "Archive du projet courant créée."
+   else
+      warn "La création de l'archive a échoué."
+      return 1
+   fi
 }
 
 # Deletes the current project directory and its contents.
@@ -446,8 +458,12 @@ function compile_project() {
       echo "Aucun projet ouvert."
       return 12
    fi
-   cd "${DEFAULT_PROJECT_PATH}" || return ; make ; cd .. ; 
-   echo "Projet compilé."
+   if make -C "$DEFAULT_PROJECT_PATH"; then
+      echo "Projet compilé."
+   else
+      warn "La compilation a échoué."
+      return 1
+   fi
 }
 
 # Main menu function.

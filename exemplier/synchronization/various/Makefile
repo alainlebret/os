@@ -1,6 +1,6 @@
 CC = gcc
 # -std=c11 hides the POSIX API under Linux: _DEFAULT_SOURCE restores it
-CFLAGS = -Wall -Wextra -pedantic -std=c11 -O2 -D_DEFAULT_SOURCE
+CFLAGS = -Wall -Wextra -pedantic -std=c11 -O2 -D_DEFAULT_SOURCE -pthread
 LDFLAGS =
 BIN_DIR = bin
 SRC_DIR = src
@@ -63,7 +63,7 @@ $(BIN_DIR)/without_synchro: $(OBJ_DIR)/without_synchro.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(addprefix $(BIN_DIR)/,$(COURSE)): $(BIN_DIR)/%: $(OBJ_DIR)/%.o
-	$(CC) $(CFLAGS) -pthread -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c -o $@ $<

@@ -22,13 +22,13 @@
 #include <sys/types.h>      /* key_t, sem_t, pid_t      */
 #include <sys/shm.h>        /* shmat(), IPC_RMID        */
 #include <fcntl.h>          /* for O_* constants */
-#include <errno.h>          /* errno, ECHILD            */
 #include <semaphore.h>      /* sem_open(), sem_destroy(), sem_wait().. */
 
 /**
  * @file unix_shm.c
  *
  * Example using child processes sharing System V memory and POSIX semaphore.
+ * The children inherit the attached memory: no key is needed (IPC_PRIVATE).
  * Link with \c -lpthread.
  *
  * @author Alain Lebret
@@ -36,7 +36,8 @@
  * @date 2016-11-01
  */
 
-int shmid;         /* shared memory id */
+#define MAX_CHILDREN 50
+
 int *shared_value; /* shared variable */
 sem_t *sem;        /* sync semaphore */
 
@@ -49,45 +50,53 @@ void handle_fatal_error(const char *message) {
 }
 
 /**
+ * Reads an integer between 1 and max; exits if the input is not valid.
+ */
+int read_integer(int max) {
+    long value;
+
+    if (scanf("%ld", &value) != 1 || value < 1 || value > max) {
+        fprintf(stderr, "An integer between 1 and %d is expected.\n", max);
+        exit(EXIT_FAILURE);
+    }
+    return (int) value;
+}
+
+/**
  * Initializes the shared memory and semaphore's value.
  * @return The number of child processes
  */
 int initialize(void) {
-    unsigned int number_children; /* fork count */
-    unsigned int sem_value;       /* semaphore value */
-    key_t shmkey;                 /* shared memory key */
+    int number_children; /* fork count */
+    int sem_value;       /* semaphore value */
+    int shmid;           /* shared memory id */
+
+    printf("How many children do you want to fork:\n");
+    number_children = read_integer(MAX_CHILDREN);
+
+    /* 1: mutual exclusion (one child at a time in the critical section);
+       > 1: several children may modify the shared value at the same time */
+    printf("Enter a semaphore value: ");
+    sem_value = read_integer(MAX_CHILDREN);
 
     /* initialize a shared variable in shared memory */
-    shmkey = ftok("/dev/null", 5);  /* valid directory name and a number */
-    printf("shmkey for shared value = %d\n", shmkey);
-
-    shmid = shmget(shmkey, sizeof(int), 0644 | IPC_CREAT);
+    shmid = shmget(IPC_PRIVATE, sizeof(int), 0600 | IPC_CREAT);
     if (shmid < 0) {  /* shared memory error check */
         handle_fatal_error("Error [shmget()]");
     }
 
     shared_value = (int *) shmat(shmid, NULL, 0); /* attach to memory */
     if (shared_value == (void *) -1) {
+        shmctl(shmid, IPC_RMID, NULL); /* do not leave the segment behind */
         handle_fatal_error("Error [shmat()]");
+    }
+    /* Removed now, but the segment is destroyed only when the last process
+       that has attached it detaches it or ends, even after a crash */
+    if (shmctl(shmid, IPC_RMID, NULL) == -1) {
+        handle_fatal_error("Error [shmctl()]");
     }
     *shared_value = 0;
     printf("shared value=%d is allocated in shared memory.\n\n", *shared_value);
-
-    printf("How many children do you want to fork:\n");
-    if (scanf("%u", &number_children) != 1) {
-        fprintf(stderr, "A positive integer is expected.\n");
-        shmctl(shmid, IPC_RMID, NULL); /* do not leave the segment behind */
-        exit(EXIT_FAILURE);
-    }
-
-    /* 1: mutual exclusion (one child at a time in the critical section);
-       > 1: several children may modify the shared value at the same time */
-    printf("Enter a semaphore value: ");
-    if (scanf("%u", &sem_value) != 1) {
-        fprintf(stderr, "A positive integer is expected.\n");
-        shmctl(shmid, IPC_RMID, NULL); /* do not leave the segment behind */
-        exit(EXIT_FAILURE);
-    }
 
     /* initialize semaphores for shared processes */
     sem = sem_open("/pSem", O_CREAT | O_EXCL, 0600, sem_value);
@@ -107,7 +116,7 @@ int initialize(void) {
 /**
  * Manages the parent process. Parent is waiting for his child.
  */
-void manage_parent(int shmid) {
+void manage_parent(void) {
     printf("Parent process (PID %ld)\n", (long) getpid());
 
     /* wait for all children: wait() returns -1 (errno ECHILD) when none is left */
@@ -118,7 +127,6 @@ void manage_parent(int shmid) {
 
     /* shared memory detach */
     shmdt(shared_value);
-    shmctl(shmid, IPC_RMID, 0);
 
     /* cleanup semaphores */
     if (sem_close(sem) == -1) {
@@ -165,7 +173,7 @@ int main(void) {
     }
 
     if (pid > 0) {
-        manage_parent(shmid);
+        manage_parent();
     } else {
         manage_child(child_number);
     }

@@ -2,3 +2,11 @@ Exemplier
 Copyright 1995-2026 Alain Lebret
 
 This package contains some UNIX system programming examples used in different courses.
+
+The emulation of the POSIX message queues for macOS
+(interprocess/posix_messages/src/macosx_mqueue/mq_*.c and
+interprocess/posix_messages/include/macosx/mqueue*.h) comes from
+posix-macos-addons by Stanislav Pankevich, under the Apache License 2.0
+(https://github.com/stanislaw/posix-macos-addons), adapted from the code of
+W. Richard Stevens, "UNIX Network Programming, Volume 2: Interprocess
+Communications". These files have been modified.

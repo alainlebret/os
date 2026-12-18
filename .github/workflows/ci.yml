@@ -1,6 +1,7 @@
 # Continuous integration: every example is built on Linux and macOS, those
-# of exemplier/tests/examples.txt are run (the interactive ones are only
-# compiled), the Rust examples are checked, and the shell scripts are linted.
+# of exemplier/tests/examples.txt are run, and some servers with their clients
+# (the other programs are only compiled). The Rust examples are checked, the
+# shell scripts are linted, and some of them are run.
 name: CI
 
 on:
@@ -34,7 +35,21 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install gtk+3 coreutils
       - name: Build every example
-        run: make -C exemplier
+        run: |
+          set -o pipefail
+          make -C exemplier 2>&1 | tee build.log
+      # Two exceptions: the old GTK functions of moving_window, and the
+      # address of a local variable in thread_shared_variables, which is the
+      # point of this example.
+      - name: Refuse the compiler warnings (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          if grep 'warning:' build.log |
+              grep -v -e 'moving_window.c:.*-Wdeprecated-declarations' \
+                      -e 'thread_shared_variables.c:.*-Wdangling-pointer'; then
+            echo "The examples must be compiled without any warning."
+            exit 1
+          fi
       # The examples of exemplier/tests/examples.txt must end by themselves
       # with status 0 (the others wait for the keyboard, a signal or another
       # program).
@@ -43,6 +58,9 @@ jobs:
         # cnt_thread_semaphore (2 x 10^8 sem_wait/sem_post) once took
         # more than 20 s instead of about 6 s.
         run: exemplier/tests/run_examples.sh 60
+      - name: Run the servers with their clients
+        timeout-minutes: 5
+        run: exemplier/tests/run_servers.sh
 
   sanitizers:
     name: C examples with AddressSanitizer and UBSan (Linux)
@@ -62,6 +80,11 @@ jobs:
           ASAN_OPTIONS: detect_leaks=0
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: exemplier/tests/run_examples.sh 60
+      - name: Run the servers with their clients
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: exemplier/tests/run_servers.sh
 
   rust:
     name: Rust examples (${{ matrix.os }})
@@ -87,6 +110,18 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: Build
         run: cargo build --all-targets
+      # Not run: process_04a never ends, process_04b leaves an orphan for 20 s
+      # and process_06b opens a window.
+      - name: Run the examples that end by themselves
+        timeout-minutes: 5
+        run: |
+          for program in process_01 process_02 process_03 process_05 process_06a process_07; do
+            echo "--- $program"
+            "target/debug/$program"
+          done
+          target/debug/fs_block .
+          echo hello | target/debug/file_copy
+          grep -x hello file.out
 
   shell:
     name: Shell scripts
@@ -97,3 +132,6 @@ jobs:
         run: |
           shellcheck --version
           git ls-files '*.sh' | xargs shellcheck -S warning
+      - name: Run some scripts with a fixed input
+        timeout-minutes: 5
+        run: exemplier/tests/run_shell.sh

@@ -16,59 +16,42 @@
  * limitations under the License.
  */
 
-#include <stdio.h>     /* printf() */
-#include <stdlib.h>    /* exit(), malloc(), free() */
-#include <unistd.h>    /* pause() */
-#include <signal.h>    /* for sigaction */
-#include <sys/types.h> /* pid_t */
+#include <stdio.h>     /* printf(), perror() */
+#include <stdlib.h>    /* exit(), malloc() */
 
 /**
  * @file memory_05a.c
  *
- * This program allocates memory for an array of 10 integers and then pauses, 
- * creating an intentional memory leak for analysis with memory profiling tools
- * like Valgrind. Compile it with -g option and run the Valgrind program.
+ * This program contains an intentional memory leak: a function allocates an
+ * array of 10 integers and returns without freeing it. The only pointer to the
+ * array was a local variable: once it has disappeared, nothing in the program
+ * can free the array any more. Compare with memory_04.c, where the pointer
+ * still exists when the process ends, and with memory_05b.c.
+ *
+ * \code{bash}
+ *   $ valgrind --leak-check=full ./bin/memory_05a
+ *   ...
+ *   definitely lost: 40 bytes in 1 blocks
+ * \endcode
  */
 
-void handle_signal(int sig) {
-    /* Only async-signal-safe functions here: write() and _exit() */
-    const char msg[] = "\nSignal received, exiting now...\n";
-    (void) sig;
-    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
-    _exit(EXIT_SUCCESS);
-}
-
-int main(void) {
+void use_array(void) {
     int *p;
-    struct sigaction sa;
 
-    /* Clear the sigaction structure */
-    sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0;
-    sa.sa_handler = handle_signal;
-
-    /* Set up sigaction for SIGINT */
-    if (sigaction(SIGINT, &sa, NULL) == -1) {
-        perror("Error setting up sigaction for SIGINT");
-        exit(EXIT_FAILURE);
-    }
-
-    /* Allocate memory for 10 integers */
     p = (int *) malloc(10 * sizeof(int));
-    if (!p) {
+    if (p == NULL) {
         perror("Failed to allocate memory");
         exit(EXIT_FAILURE);
     }
+    printf("Array of 10 integers at address %p\n", (void *) p);
 
-    /* Inform user about how to proceed */
-    printf("Program paused. PID: %ld. Use Ctrl-C to exit.\n", (long) getpid());
+    /* free(p) is missing: the address of the array is lost here */
+}
 
-    /* Pause the program, waiting for signal */
-    pause();
+int main(void) {
+    use_array();
 
-    /* Never reached: the handler terminates the process with _exit(), so the
-     * memory is never freed (compare with memory_05b.c) */
-    free(p);
+    printf("The array still exists, but its address is lost.\n");
 
     return EXIT_SUCCESS;
 }

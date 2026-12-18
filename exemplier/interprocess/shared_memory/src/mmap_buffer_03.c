@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -96,8 +97,12 @@ void P(int semid, int index) {
     sops[0].sem_op = -1;
     sops[0].sem_flg = 0;
 
-    if (semop(semid, sops, 1) < 0) {
-        handle_fatal_error("Error using P()");
+    /* A signal handler, or a stop followed by a resumption (Ctrl-Z, then fg),
+       interrupts semop() with EINTR, even with SA_RESTART: start again */
+    while (semop(semid, sops, 1) < 0) {
+        if (errno != EINTR) {
+            handle_fatal_error("Error using P()");
+        }
     }
 }
 

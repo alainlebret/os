@@ -31,8 +31,10 @@ if [ ! -e "${filename}" ]; then
     echo "${filename}: no such file." >&2
     exit 1
 fi
-if rm -i -- "${filename}"; then
-    echo "File have been removed."
+# rm returns 0 even when the user answers "n": check the file itself
+rm -i -- "${filename}"
+if [ ! -e "${filename}" ]; then
+    echo "File has been removed."
 else
     echo "File removal was cancelled or failed."
 fi

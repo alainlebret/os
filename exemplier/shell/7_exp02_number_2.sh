@@ -29,8 +29,9 @@ echo -n "Enter an integer value x such as: 1 < x < 10 : "
 read -r x
 
 # Stop at once if the input is not an integer (otherwise: "integer expression expected")
-if ! [[ $x =~ ^-?[0-9]+$ ]]; then
-    echo "Bad choice! '$x' is not an integer." >&2
+# No leading zero: inside $(( )), Bash would read 010 in base 8, and reject 08
+if ! [[ $x =~ ^(0|-?[1-9][0-9]*)$ ]]; then
+    echo "Bad choice! '$x' is not an integer without leading zeros." >&2
     exit 1
 fi
 

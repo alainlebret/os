@@ -60,7 +60,7 @@ Cette sous-section contient des exemples d'utilisation de la mémoire partagée 
 | `posix_shm_ping_pong.c` | Ping-pong parent/enfant synchronisé par deux sémaphores anonymes placés dans le segment (**Linux uniquement** : `sem_init()` n'est pas implémentée sous macOS) (cours, chapitre "Mémoire partagée") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/shared_memory/src/posix_shm_ping_pong.c) |
 
 
-# Gestion des signaux
+## Gestion des signaux
 
 Cette sous-section contient des exemples de gestion des signaux pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
 
@@ -79,9 +79,9 @@ Cette sous-section contient des exemples de gestion des signaux pour la communic
 | `signal_09.c`  | Installe un gestionnaire de signal à 3 arguments, dont `siginfo_t` | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_09.c)  |
 | `signal_kill_child.c` | Le parent envoie SIGUSR1 à son enfant avec `kill()` ; l'action par défaut tue l'enfant (cours, chapitre "Signaux") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_kill_child.c)  |
 | `signal_sigsuspend.c` | Attend SIGUSR1 sans situation de compétition : `sigprocmask()` + `sigsuspend()` et un indicateur `volatile sig_atomic_t` (cours, chapitre "Signaux") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_sigsuspend.c)  |
-| `daemon_double_fork.c` | Crée un démon par la technique du double fork et `setsid()` ; s'arrête sur SIGTERM (cours, chapitre "Signaux", partie "Démons") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/daemon_double_fork.c)  |
+| `daemon_double_fork.c` | Crée un démon par la technique du double fork et `setsid()` ; s'arrête sur SIGTERM ; un verrou sur le fichier PID interdit un second démon (cours, chapitre "Signaux", partie "Démons") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/daemon_double_fork.c)  |
 
-# Gestion des minuteries
+## Gestion des minuteries
 
 Cette sous-section contient des exemples de gestion des minuteries pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
 
@@ -91,9 +91,9 @@ Cette sous-section contient des exemples de gestion des minuteries pour la commu
 | `macosx_clock.c`  | Gère une minuterie pour créer une horloge (voir [signal_03.c](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/signal/src/signal_03.c))                                                | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/macosx_clock.c)  |
 | `posix_timer_tick.c`  | Minuterie POSIX sur `CLOCK_MONOTONIC` notifiant SIGRTMIN : affiche `tick` après 1,02 s, puis toutes les 500 ms (Linux) (cours, chapitre "Signaux", partie "Minuteries POSIX") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/timers/src/posix_timer_tick.c)  |
 
-# Sockets
+## Sockets
 
-Cette sous-section contient des exemples d'utilisation des sockets pour la communication réseau en C. Voici la liste des fichiers sources, avec un lien vers leur contenu.
+Cette sous-section contient des exemples d'utilisation des sockets pour la communication réseau en C. Voici la liste des fichiers sources, avec un lien vers leur contenu. Les serveurs écoutent sur 127.0.0.1 : seuls les programmes de la même machine peuvent s'y connecter (`INADDR_ANY` les ouvrirait à tout le réseau).
 
 | Fichier               | Description | Lien |
 |-----------------------|-------------|------|
@@ -104,12 +104,12 @@ Cette sous-section contient des exemples d'utilisation des sockets pour la commu
 | `resolve_name.c` | Illustre la résolution d'un nom d'hôte en son ou ses adresses IP avec `getaddrinfo()` (anciennement `testgethostbyname.c` : `gethostbyname()` est obsolète) | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/resolve_name.c) |
 | `echo_server_iterative.c` | Exemple fil rouge : serveur d'écho TCP itératif sur le port 5001 (cours, chapitre "Sockets") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_iterative.c) |
 | `echo_server_concurrent.c` | Exemple fil rouge : serveur d'écho TCP concurrent (un enfant par client, enfants récupérés à la réception de SIGCHLD) (cours, chapitre "Sockets") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_concurrent.c) |
-| `echo_server_poll.c` | Serveur d'écho TCP qui sert tous ses clients dans un seul processus avec `poll()` (cours, chapitre "Multiplexage des entrées/sorties") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_poll.c) |
-| `echo_client.c` | Exemple fil rouge : client TCP du serveur d'écho, lit chaque écho jusqu'à la fin de ligne (cours, chapitre "Sockets") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_client.c) |
+| `echo_server_poll.c` | Serveur d'écho TCP qui sert tous ses clients dans un seul processus avec `poll()` et des sockets non bloquantes : un client qui ne lit pas ne retarde pas les autres (cours, chapitre "Multiplexage des entrées/sorties") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_server_poll.c) |
+| `echo_client.c` | Exemple fil rouge : client TCP du serveur d'écho, relit exactement le nombre d'octets envoyés (cours, chapitre "Sockets") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/echo_client.c) |
 | `udp_echo_server.c` | Exemple fil rouge : récepteur d'écho UDP sur le port 5001 (cours, chapitre "Sockets") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/udp_echo_server.c) |
 | `udp_echo_client.c` | Exemple fil rouge : émetteur UDP qui envoie un datagramme et affiche son écho (cours, chapitre "Sockets") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/sockets/src/udp_echo_client.c) |
 
-# Messages IPC/System V
+## Messages IPC/System V
 
 Cette sous-section contient des exemples d'utilisation des files de messages IPC/System V pour la communication interprocessus en C. Vous trouverez ci-dessous la liste des fichiers sources avec des liens vers leur contenu.
 

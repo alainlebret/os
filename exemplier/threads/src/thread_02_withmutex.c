@@ -25,8 +25,9 @@
  * @file thread_02_withmutex.c
  *
  * A simple program using 3 POSIX threads and a mutex: same as thread_02.c,
- * but each block of letters is displayed under the protection of the mutex,
- * so that the blocks of the different threads no longer interleave.
+ * but each block of letters and each message is displayed under the protection
+ * of the mutex, so that the displays of the different threads no longer
+ * interleave.
  *
  * Compile with gcc -Wall -Wextra -pedantic -std=c11 -pthread thread_02_withmutex.c
  */
@@ -46,6 +47,19 @@ static void check(int err, const char *what) {
     }
 }
 
+/**
+ * Displays a message, never in the middle of a block of letters.
+ */
+void announce(const char *message) {
+    pthread_mutex_lock(&mutex);
+    printf("%s", message);
+    fflush(stdout);
+    pthread_mutex_unlock(&mutex);
+}
+
+/**
+ * Displays n blocks of letters.
+ */
 void display(int n, char letter) {
     int i;
     int j;
@@ -63,8 +77,7 @@ void display(int n, char letter) {
 void *threadA(void *unused) {
     (void) unused; /* Deactivate warning */
     display(100, 'A');
-    printf("\n End of the thread A\n");
-    fflush(stdout);
+    announce("\n End of the thread A\n");
 
     pthread_exit(NULL);
 }
@@ -73,8 +86,7 @@ void *threadC(void *unused) {
     (void) unused; /* Deactivate warning */
     display(150, 'C');
 
-    printf("\n End of the thread C\n");
-    fflush(stdout);
+    announce("\n End of the thread C\n");
 
     pthread_exit(NULL);
 }
@@ -86,11 +98,10 @@ void *threadB(void *unused) {
     check(pthread_create(&thC, NULL, threadC, NULL), "pthread_create");
     display(100, 'B');
 
-    printf("\n Thread B is waiting for thread C\n");
+    announce("\n Thread B is waiting for thread C\n");
     check(pthread_join(thC, NULL), "pthread_join");
 
-    printf("\n End of the thread B\n");
-    fflush(stdout);
+    announce("\n End of the thread B\n");
 
     pthread_exit(NULL);
 }
@@ -100,14 +111,14 @@ int main(void) {
     pthread_t thB;
 
     pthread_mutex_init(&mutex, NULL);
-    printf(" Creation of the thread A\n");
+    announce(" Creation of the thread A\n");
     check(pthread_create(&thA, NULL, threadA, NULL), "pthread_create");
-    printf(" Creation of the thread B\n");
+    announce(" Creation of the thread B\n");
     check(pthread_create(&thB, NULL, threadB, NULL), "pthread_create");
     sleep(1);
 
     /* The main thread is waiting for A and B to finish */
-    printf("The main thread is waiting for A and B to finish\n");
+    announce("The main thread is waiting for A and B to finish\n");
     check(pthread_join(thA, NULL), "pthread_join");
     check(pthread_join(thB, NULL), "pthread_join");
     pthread_mutex_destroy(&mutex);

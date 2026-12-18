@@ -23,7 +23,7 @@
 #include <stdint.h>     /* uint16_t */
 #include <unistd.h>     /* read(), write(), close() */
 #include <arpa/inet.h>  /* htons(), htonl(), ntohs(), inet_ntop() */
-#include <netinet/in.h> /* struct sockaddr_in, INADDR_ANY */
+#include <netinet/in.h> /* struct sockaddr_in, INADDR_LOOPBACK */
 #include <sys/socket.h> /* socket(), bind(), listen(), accept(), setsockopt() */
 
 /**
@@ -120,7 +120,9 @@ int create_listener(uint16_t port) {
     memset(&addr, 0, sizeof addr);
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    /* 127.0.0.1: only the programs of this machine can reach the server.
+       INADDR_ANY would accept the whole network, on all the interfaces */
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (bind(listener, (struct sockaddr *) &addr, sizeof addr) == -1) {
         fail("bind");
     }

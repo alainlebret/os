@@ -1,3 +1,14 @@
+/*
+ * Emulation of the POSIX message queues for macOS.
+ *
+ * From posix-macos-addons by Stanislav Pankevich (Apache License 2.0):
+ *     https://github.com/stanislaw/posix-macos-addons
+ * adapted from the code of W. Richard Stevens, "UNIX Network Programming,
+ * Volume 2: Interprocess Communications".
+ *
+ * This file has been modified for this repository: see README.md in
+ * src/macosx_mqueue.
+ */
 #include "macosx/mqueue.h"
 
 #include "macosx/mqueue-internal.h"
@@ -18,6 +29,21 @@
 #define va_mode_t int
 
 struct mq_attr defattr = {0, 128, 1024, 0};
+
+/**
+ * Tells whether the header of an existing queue matches the size of its file:
+ * otherwise, the messages would be read or written outside the mapping.
+ */
+static int is_valid_queue(const struct mq_hdr *mqhdr, long filesize) {
+    const long room = filesize - (long) sizeof(struct mq_hdr);
+    const long maxmsg = mqhdr->mqh_attr.mq_maxmsg;
+    const long msgsize = mqhdr->mqh_attr.mq_msgsize;
+
+    if (maxmsg <= 0 || msgsize <= 0 || msgsize > room)
+        return 0;
+    return room % maxmsg == 0 &&
+           room / maxmsg == (long) (sizeof(struct mymsg_hdr) + MSGSIZE(msgsize));
+}
 
 mqd_t mq_open(const char *pathname, int oflag, ...) {
     int i, fd, nonblock, created, save_errno;
@@ -144,7 +170,8 @@ mqd_t mq_open(const char *pathname, int oflag, ...) {
 
     exists:
     /* open the file then memory map */
-    if ((fd = open(fs_pathname, O_RDWR)) < 0) {
+    /* (O_NOFOLLOW: a symbolic link is refused) */
+    if ((fd = open(fs_pathname, O_RDWR | O_NOFOLLOW)) < 0) {
         if (errno == ENOENT && (oflag & O_CREAT))
             goto again;
         goto err;
@@ -152,11 +179,14 @@ mqd_t mq_open(const char *pathname, int oflag, ...) {
 
     /* make certain initialization is complete */
     for (i = 0; i < MAX_TRIES; i++) {
-        if (stat(fs_pathname, &statbuff) == -1) {
-            if (errno == ENOENT && (oflag & O_CREAT)) {
+        if (fstat(fd, &statbuff) == -1)
+            goto err;
+        if (statbuff.st_nlink == 0) { /* removed since open() */
+            if (oflag & O_CREAT) {
                 close(fd);
                 goto again;
             }
+            errno = ENOENT;
             goto err;
         }
         if ((statbuff.st_mode & S_IXUSR) == 0)
@@ -168,10 +198,23 @@ mqd_t mq_open(const char *pathname, int oflag, ...) {
         goto err;
     }
 
+    /* the file must be a queue of this user */
+    if (!S_ISREG(statbuff.st_mode) || statbuff.st_uid != geteuid()) {
+        errno = EACCES;
+        goto err;
+    }
     filesize = statbuff.st_size;
+    if (filesize <= (long) sizeof(struct mq_hdr)) {
+        errno = EINVAL;
+        goto err;
+    }
     mptr = mmap(NULL, filesize, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (mptr == MAP_FAILED)
         goto err;
+    if (!is_valid_queue((struct mq_hdr *) mptr, filesize)) {
+        errno = EINVAL;
+        goto err;
+    }
     close(fd);
     fd = -1; /* already closed: not closed again on error */
 

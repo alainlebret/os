@@ -1,6 +1,6 @@
 # Dependabot: once a month, one pull request per ecosystem that updates the
-# GitHub actions of the workflows, and one for the crates of the Rust
-# examples (nix...). The CI of the pull request says whether they still build.
+# GitHub actions of the workflows, one for the crates of the Rust examples
+# (nix...), and one for the Python packages of the site (MkDocs). The CI of the pull request says whether they still build.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -17,4 +17,12 @@ updates:
       interval: monthly
     groups:
       crates:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /docs
+    schedule:
+      interval: monthly
+    groups:
+      site:
         patterns: ["*"]

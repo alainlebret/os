@@ -31,7 +31,8 @@
  * @brief Opens 8 sockets of different domains and types, then waits for
  * Ctrl-C, so that they can be observed with "lsof -p <PID>". The raw
  * sockets (SOCK_RAW) need the root privileges: without them, socket() fails
- * (EPERM on macOS, EPROTONOSUPPORT or EPERM on Linux).
+ * with EPERM. They have no default protocol: on Linux, the protocol 0 is
+ * refused with EPROTONOSUPPORT, even for root.
  */
 
 /**
@@ -107,18 +108,18 @@ int main(void) {
         printf("A datagram socket (s6) using default protocol has been opened\n");
     }
 
-    s7 = socket(AF_INET, SOCK_RAW, IPPROTO_IP);
+    s7 = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
     if (s7 == -1) {
-        perror("Error opening a raw socket using IP");
+        perror("Error opening a raw socket using ICMP");
     } else {
-        printf("A raw socket (s7) using IP has been opened\n");
+        printf("A raw socket (s7) using ICMP has been opened\n");
     }
 
-    s8 = socket(AF_INET, SOCK_RAW, 0);
+    s8 = socket(AF_INET, SOCK_RAW, IPPROTO_RAW);
     if (s8 == -1) {
-        perror("Error opening a raw socket using default protocol");
+        perror("Error opening a raw socket using the raw IP protocol");
     } else {
-        printf("A raw socket (s8) using default protocol has been opened\n");
+        printf("A raw socket (s8) using the raw IP protocol has been opened\n");
     }
 
     /* wait for Ctrl-C (SIGINT) */

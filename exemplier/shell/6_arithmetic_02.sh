@@ -28,9 +28,11 @@
 echo -n "Enter the first number: "; read -r x
 echo -n "Enter the second number: "; read -r y
 
-# Integers only (an optional minus sign, then digits)
-if ! [[ $x =~ ^-?[0-9]+$ && $y =~ ^-?[0-9]+$ ]]; then
-    echo "Integers are expected." >&2
+# Integers only (an optional minus sign, then digits). No leading zero: inside
+# $(( )), Bash would read 010 in base 8, and reject 08
+integer='^(0|-?[1-9][0-9]*)$'
+if ! [[ $x =~ $integer && $y =~ $integer ]]; then
+    echo "Integers without leading zeros are expected." >&2
     exit 1
 fi
 if [ "$y" -eq 0 ]; then

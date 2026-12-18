@@ -40,7 +40,7 @@ if [ $# -eq 1 ]; then
   fi
 
   # Move the file to the trash directory with confirmation
-  mv -i -v "$file_to_move" trash
+  mv -i -v -- "$file_to_move" trash
 else
   echo "Usage: $0 <filename>"
   echo "Example: $0 document.txt"

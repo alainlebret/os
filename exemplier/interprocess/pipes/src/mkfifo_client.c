@@ -32,6 +32,17 @@
 
 #define QUESTION "cli2serv"
 #define RESPONSE "serv2cli"
+#define QUERY_SIZE 32      /* '\n' and '\0' included; same value in mkfifo_server.c */
+#define RESPONSE_SIZE 32   /* same value in mkfifo_server.c */
+
+/**
+ * Reads one whole line from stdin. A line that is too long is refused, not
+ * cut: the server would compute another expression.
+ * @param query The buffer that receives the line.
+ * @param size The size of the buffer.
+ * @return 1 if a line has been read, 0 on EOF.
+ */
+int read_query(char *query, int size);
 
 /**
  * Reads the expression "a <op> b" from stdin and sends it to the server
@@ -69,16 +80,32 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 
-void manage_client(int fdr, int fdq) {
-    char response[12]; /* the server sends up to 11 bytes: 10 chars + '\0' */
-    char query[11];
-    ssize_t bytes_written, bytes_read;
+int read_query(char *query, int size) {
+    int c;
 
     while (1) {
         printf("Enter expression (a <op> b): ");
-        if (fgets(query, 11, stdin) == NULL) {
-            break; /* EOF (Ctrl-D): closing the pipes also stops the server */
+        if (fgets(query, size, stdin) == NULL) {
+            return 0;
         }
+        if (strchr(query, '\n') != NULL || feof(stdin)) {
+            return 1;
+        }
+        /* No '\n': fgets() has stopped before the end of the line */
+        while ((c = getchar()) != '\n' && c != EOF) {
+            /* ignore the rest of the line */
+        }
+        printf("Expression too long (at most %d characters)\n", size - 2);
+    }
+}
+
+void manage_client(int fdr, int fdq) {
+    char response[RESPONSE_SIZE + 1];
+    char query[QUERY_SIZE];
+    ssize_t bytes_written, bytes_read;
+
+    /* EOF (Ctrl-D): closing the pipes also stops the server */
+    while (read_query(query, sizeof(query))) {
         bytes_written = write(fdq, query, strlen(query));
         if (bytes_written == -1) {
             perror("Error writing to pipe");

@@ -1,7 +1,10 @@
 /**
  * @file mqueue.h
  *
- * @author Stanislav Pankevich (https://github.com/stanislaw/posix-macos-addons)
+ * @author Stanislav Pankevich (https://github.com/stanislaw/posix-macos-addons),
+ * Apache License 2.0, adapted from the code of W. Richard Stevens, "UNIX
+ * Network Programming, Volume 2: Interprocess Communications". This file has
+ * been modified for this repository: see src/macosx_mqueue/README.md.
  *
  * A message queue mechanism for macOS
  */
