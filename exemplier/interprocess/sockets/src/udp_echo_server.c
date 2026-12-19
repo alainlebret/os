@@ -30,8 +30,8 @@
  * @brief Running example: UDP echo receiver on port 5001.
  *
  * Course, chapter "Sockets", slides "Un écho UDP, du client au serveur",
- * "Complément -- lire un datagramme avec un tampon borné" and "Complément
- * -- renvoyer le datagramme reçu".
+ * "Lire un datagramme avec un tampon borné" and "Renvoyer le datagramme
+ * reçu" (the last two in the supplements).
  *
  * The receiver binds its socket to port 5001, waits for datagrams with
  * recvfrom() and sends each one back to its sender with sendto().

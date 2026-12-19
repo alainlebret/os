@@ -41,7 +41,7 @@
  *   - the echo is not read with a single read(): TCP is a byte stream, so
  *     read_all() continues until all the bytes sent have come back;
  *   - with a host name rather than an address, use getaddrinfo() (slide
- *     "Complément -- résoudre un nom et essayer les adresses").
+ *     "Résoudre un nom et essayer les adresses", supplements).
  * The port can be changed at compile time: -DPORT=5002.
  *
  * \code{.bash}
