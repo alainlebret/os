@@ -30,6 +30,8 @@ Cette sous-section contient des exemples d'utilisation des files de messages POS
 | `posix_msg_sender.c`   | Processus émetteur utilisant les mqueue POSIX : crée la file, envoie des horodatages jusqu'à Ctrl-C, puis la supprime avec `mq_unlink()` | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/posix_msg_sender.c)   |
 | `mq_news_receiver.c`   | Crée la file `/news`, reçoit un message avec sa priorité, puis appelle `mq_unlink()` (Linux ; macOS via `macosx_mqueue`) (cours, chapitre "Files de messages") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/mq_news_receiver.c)   |
 | `mq_news_sender.c`     | Envoie un message avec une priorité donnée à `/news` (`./mq_news_sender 10 BBB`) (Linux ; macOS via `macosx_mqueue`) (cours, chapitre "Files de messages") | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/mq_news_sender.c)     |
+| `print_spooler.c`      | Spouleur d'impression : crée la file `/print`, puis reçoit trois travaux, le plus prioritaire d'abord (démonstration du cours, chapitre "Files de messages" ; Linux, macOS via `macosx_mqueue`) | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/print_spooler.c) |
+| `print_job.c`          | Envoie un travail d'impression et sa priorité à `print_spooler` (`./bin/print_job 1 exam.pdf`) | [Voir](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/print_job.c) |
 
 
 ## Mémoire partagée

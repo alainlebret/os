@@ -30,6 +30,8 @@ This sub-section contains examples related to the use of POSIX message queues fo
 | `posix_msg_sender.c`   | A sender process using POSIX mqueue: creates the queue, sends timestamps until Ctrl-C, then removes it with `mq_unlink()` | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/posix_msg_sender.c)   |
 | `mq_news_receiver.c`   | Creates the queue `/news`, receives one message with its priority, then calls `mq_unlink()` (Linux; macOS through `macosx_mqueue`) (course, chapter "Files de messages") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/mq_news_receiver.c)   |
 | `mq_news_sender.c`     | Sends one message with a given priority to `/news` (`./mq_news_sender 10 BBB`) (Linux; macOS through `macosx_mqueue`) (course, chapter "Files de messages") | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/mq_news_sender.c)     |
+| `print_spooler.c`      | Print spooler: creates the queue `/print`, then receives three jobs, highest priority first (demonstration of the course, chapter "Files de messages"; Linux, macOS through `macosx_mqueue`) | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/print_spooler.c) |
+| `print_job.c`          | Sends one print job with its priority to `print_spooler` (`./bin/print_job 1 exam.pdf`) | [View](https://github.com/alainlebret/os/blob/master/exemplier/interprocess/posix_messages/src/print_job.c) |
 
 
 ## Shared Memory

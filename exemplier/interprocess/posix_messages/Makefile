@@ -19,7 +19,7 @@ endif
 
 # GTK programs are built only when GTK 3 is installed (pkg-config gtk+-3.0)
 HAVE_GTK := $(shell pkg-config --exists gtk+-3.0 && echo yes)
-PROGS = message_sender posix_msg_receiver posix_msg_sender mq_news_receiver mq_news_sender
+PROGS = message_sender posix_msg_receiver posix_msg_sender mq_news_receiver mq_news_sender print_spooler print_job
 ifeq ($(HAVE_GTK), yes)
 PROGS += message_viewer
 else
@@ -102,6 +102,30 @@ mq_news_sender: .tmp/mq_news_sender.o
 endif
 
 .tmp/mq_news_sender.o: $(SRC_DIR)/mq_news_sender.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@ -c
+
+# ----------------- PRINT_SPOOLER (course, chapter "Files de messages") -----------------
+ifeq ($(UNAME_S),Darwin)
+print_spooler: .tmp/print_spooler.o .tmp/mq_close.o .tmp/mq_getattr.o .tmp/mq_internal_fs.o .tmp/mq_notify.o .tmp/mq_open.o .tmp/mq_receive.o .tmp/mq_send.o .tmp/mq_setattr.o .tmp/mq_timedreceive.o .tmp/mq_timedsend.o .tmp/mq_unlink.o .tmp/logger.o
+	$(CC) $^ -o $(BIN_DIR)/$@ $(LDFLAGS)
+else
+print_spooler: .tmp/print_spooler.o
+	$(CC) $^ -o $(BIN_DIR)/$@ $(LDFLAGS)
+endif
+
+.tmp/print_spooler.o: $(SRC_DIR)/print_spooler.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@ -c
+
+# ----------------- PRINT_JOB (course, chapter "Files de messages") -----------------
+ifeq ($(UNAME_S),Darwin)
+print_job: .tmp/print_job.o .tmp/mq_close.o .tmp/mq_getattr.o .tmp/mq_internal_fs.o .tmp/mq_notify.o .tmp/mq_open.o .tmp/mq_receive.o .tmp/mq_send.o .tmp/mq_setattr.o .tmp/mq_timedreceive.o .tmp/mq_timedsend.o .tmp/mq_unlink.o .tmp/logger.o
+	$(CC) $^ -o $(BIN_DIR)/$@ $(LDFLAGS)
+else
+print_job: .tmp/print_job.o
+	$(CC) $^ -o $(BIN_DIR)/$@ $(LDFLAGS)
+endif
+
+.tmp/print_job.o: $(SRC_DIR)/print_job.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@ -c
 
 # ----------------------- MQUEUE FOR MACOSX ---------------------------
