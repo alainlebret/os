@@ -36,6 +36,8 @@ files file_create @TMP@/file_create.out
 files file_hexdump Makefile
 files fork_shared_offset => ^def$
 files fs_block .
+files shared_log => ^log\.txt: 5 lines$
+files shared_log append => ^log\.txt: 10 lines$
 
 memory memory_01
 memory memory_06
