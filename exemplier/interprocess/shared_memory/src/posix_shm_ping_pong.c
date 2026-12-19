@@ -30,8 +30,8 @@
  * A parent and a child play ping-pong
  * with a counter placed in a shared memory segment, synchronized by two
  * anonymous POSIX semaphores placed in the segment itself.
- * Course, chapter "Mémoire partagée", slide "Complément -- attente et
- * protection des accès".
+ * Course, chapter "Mémoire partagée", slide "Attente et protection des
+ * accès" (supplements).
  *
  * The child displays 0, 2, 4 and the parent 1, 3, 5. The semaphores are
  * initialized with pshared = 1, which requires them to be in shared memory.
