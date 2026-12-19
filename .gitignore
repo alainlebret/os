@@ -247,6 +247,9 @@ exemplier/files/f.txt
 exemplier/files/log.txt
 exemplier/files/output.txt
 
+# File written by graceful_stop
+exemplier/interprocess/signal/state.txt
+
 # Local tool settings (AIDD, VS Code)
 .aidd/
 .vscode/
