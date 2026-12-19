@@ -46,6 +46,8 @@ memory memory_07
 memory mmap1 Makefile
 memory mmap2 Makefile @TMP@/mmap2.out
 memory mmap_anonymous => ^t\[0\] = 42, t\[1\] = 0$
+memory mmap_private_shared private => ^parent: a$
+memory mmap_private_shared shared => ^file: A$
 memory page_size => ^page size: [0-9]+ bytes$
 
 synchronization/semaphores posix_semaphore
