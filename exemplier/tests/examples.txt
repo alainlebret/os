@@ -100,8 +100,10 @@ threads thread_02_withmutex
 threads thread_arg_pitfall
 threads thread_detached
 threads thread_hello
+threads thread_observe 1
 threads thread_shared_variables => \(svar=2\)$
 threads thread_square => ^49$
+threads thread_square_struct => ^49$
 threads thread_with_conditions
 threads thread_with_shm_and_mutex => ^20$
 threads thread_with_signal

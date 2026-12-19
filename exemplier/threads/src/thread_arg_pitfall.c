@@ -36,8 +36,8 @@ static void check(int err, const char *what) {
  * @brief Pitfall: passing the address of a loop variable to several
  * threads, and its correction.
  *
- * Course, chapter "Threads", slide "Exercice -- quelle adresse reçoit
- * chaque thread ?".
+ * Course, chapter "Threads", slide "Deux threads, deux structures
+ * d'argument" (one argument per thread).
  *
  * Version 1 (wrong): the four threads receive the same address, that of i,
  * and each one reads i when it runs, while main() modifies it. The values

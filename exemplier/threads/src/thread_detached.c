@@ -25,7 +25,8 @@
  * @brief Creates a detached thread using the PTHREAD_CREATE_DETACHED
  * attribute.
  *
- * Course, chapter "Threads", slide "Joindre ou détacher un thread".
+ * Course, chapter "Threads", slide "Joindre ou détacher un thread"
+ * (supplements).
  *
  * Key points:
  *   - the resources of a detached thread are freed automatically when it
