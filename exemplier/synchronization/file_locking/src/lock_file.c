@@ -29,8 +29,8 @@
  * /tmp/test_lock. If the file is already locked by another process, it waits
  * one second and retries until it can acquire the lock. Once locked, it holds
  * the lock for 3 seconds (simulated work) before unlocking and exiting.
- * Course, chapter "Synchronisation", slide "Complément -- coordonner les
- * accès à un fichier".
+ * Course, chapter "Synchronisation", slide "Coordonner les accès à
+ * un fichier" (supplements).
  *
  * \code{.bash}
  *   $ touch /tmp/test_lock

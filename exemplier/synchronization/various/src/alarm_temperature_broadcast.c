@@ -29,7 +29,7 @@
  * Variant of alarm_temperature.c with two alarm threads, both woken up by
  * pthread_cond_broadcast().
  * Course, chapter "Synchronisation", slide "Jeton disponible ou état à
- * revérifier ?".
+ * revérifier ?" (supplements).
  *
  * With the predicate alarm_raised = 0 of alarm_temperature.c, the first thread
  * woken up would consume the event and the other would go back to sleep.

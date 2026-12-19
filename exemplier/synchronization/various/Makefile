@@ -36,7 +36,8 @@ endif
 
 # Course examples (chapter "Synchronisation"): threads, no GTK
 COURSE := cnt_thread cnt_fork cnt_thread_mutex cnt_thread_atomic \
-          alarm_temperature alarm_temperature_broadcast prod_cons_conditions
+          alarm_temperature alarm_temperature_broadcast prod_cons_conditions \
+          deadlock_two_mutexes
 TARGETS += $(addprefix $(BIN_DIR)/,$(COURSE))
 
 .PHONY: all clean distclean

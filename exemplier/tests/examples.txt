@@ -53,10 +53,12 @@ memory page_size => ^page size: [0-9]+ bytes$
 synchronization/semaphores posix_semaphore
 linux: synchronization/semaphores cnt_thread_semaphore => ^cnt=200000000$
 linux: synchronization/semaphores prod_cons_3_semaphores
+linux: synchronization/semaphores prod_cons_buffer_full => ^end: empty = 0, full = 3$
 synchronization/various cnt_fork
 synchronization/various cnt_thread
 synchronization/various cnt_thread_atomic => ^cnt=200000000$
 synchronization/various cnt_thread_mutex => ^cnt=200000000$
+synchronization/various deadlock_two_mutexes same => ^both threads are done$
 synchronization/various prod_cons_conditions
 synchronization/various without_synchro
 
