@@ -6,6 +6,7 @@ This section contains examples related to file operations in C. Below is a list 
 |----------------------|---------------------------------------------------------------------------|------|
 | `file_copy.c`        | Copies the text typed on the keyboard to the file `file.out` with `read()`/`write()` (Ctrl-D to end)            | [View](https://github.com/alainlebret/os/blob/master/exemplier/files/src/file_copy.c) |
 | `file_create.c`      | Demonstrates the use of `open()` to create a new file                     | [View](https://github.com/alainlebret/os/blob/master/exemplier/files/src/file_create.c) |
+| `file_open_close.c`  | Opens `data.txt` and closes it, checking the result of each system call: `perror()` displays the cause of the error if the file does not exist (course, chapter "Introduction") | [View](https://github.com/alainlebret/os/blob/master/exemplier/files/src/file_open_close.c) |
 | `file_createhuge.c`  | Uses `lseek()` to create a huge file                                      | [View](https://github.com/alainlebret/os/blob/master/exemplier/files/src/file_createhuge.c) |
 | `file_hexdump.c`     | Uses `read()` to display the hexadecimal dump of a file, 20 bytes per line with their ASCII characters                   | [View](https://github.com/alainlebret/os/blob/master/exemplier/files/src/file_hexdump.c) |
 | `fs_block.c`         | Uses `statvfs()` to extract block size information                        | [View](https://github.com/alainlebret/os/blob/master/exemplier/files/src/fs_block.c) |

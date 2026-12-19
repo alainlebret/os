@@ -13,8 +13,9 @@
 # Not listed, on purpose: programs that read the keyboard, wait for a signal
 # or for another program (servers, mkfifo and message queue readers, shared
 # memory clients), loop forever (clocks, timers), open windows (GTK) or
-# applications (Firefox, VLC, gnuplot), become daemons, create huge files, or
-# show a failure on purpose (pipe_deadlock, signal_06, signal_08b...).
+# applications (Firefox, VLC, gnuplot), become daemons, create huge files,
+# need a file that the reader creates (file_open_close), or show a failure on
+# purpose (pipe_deadlock, signal_06, signal_08b...).
 
 process exec_variants
 process fork_memory => ^parent: x = 10$
