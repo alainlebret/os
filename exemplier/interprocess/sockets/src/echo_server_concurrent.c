@@ -34,8 +34,9 @@
  * @brief Running example: concurrent TCP echo server on port 5001, one
  * child process per client.
  *
- * Course, chapter "Sockets", slides "Servir plusieurs clients avec
- * fork()" and "Répartir les descripteurs après fork()" (supplements).
+ * Course, chapter "Sockets", slides "Complément -- servir plusieurs
+ * clients avec fork()" and "Complément -- répartir les descripteurs après
+ * fork()".
  *
  * The parent only accepts connections; each client is
  * served by a child process.
